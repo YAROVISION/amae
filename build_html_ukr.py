@@ -330,6 +330,38 @@ def build_site():
     by_key = {e["id"]: e for e in emotions_list}
     cultural_count = sum(1 for e in emotions_list if e["isCultural"])
 
+    carousel_defs = [
+        ("AMAE", "images/emotions/amae.jpg"),
+        ("WONDER", "images/emotions/wonder.jpg"),
+        ("EUPHORIA", "images/emotions/euphoria.jpg"),
+        ("MELANCHOLY", "images/emotions/melancholy.jpg"),
+        ("RAGE", "images/emotions/rage.jpg"),
+        ("CURIOSITY", "images/emotions/curiosity.jpg"),
+    ]
+    carousel_slides_data = []
+    carousel_imgs_html = ""
+    carousel_dots_html = ""
+    for c_idx, (c_id, c_img) in enumerate(carousel_defs):
+        ce = by_key[c_id]
+        c_summary = ce["summary"]
+        if len(c_summary) > 125:
+            c_summary = c_summary[:122].rsplit(" ", 1)[0] + "…"
+        carousel_slides_data.append({
+            "id": c_id,
+            "img": c_img,
+            "title": ce["title"],
+            "origin": ce["origin"],
+            "valence": ce["valence"],
+            "summary": c_summary,
+        })
+        active_cls = " active" if c_idx == 0 else ""
+        carousel_imgs_html += f'''
+                                <img src="{c_img}" alt="{escape_html(ce['title'])} — 3D портрет емоції" class="carousel-slide{active_cls}" data-index="{c_idx}" loading="{'eager' if c_idx == 0 else 'lazy'}">'''
+        carousel_dots_html += f'''
+                                <button type="button" class="carousel-dot{active_cls}" aria-label="Показати: {escape_html(ce['title'])}" onclick="goToCarouselSlide({c_idx})"></button>'''
+    carousel_slides_json = json.dumps(carousel_slides_data, ensure_ascii=False)
+    first_slide = carousel_slides_data[0]
+
     # Pre-render encyclopedia sections for fast initial paint & SEO
     sections_html = ""
     for lvl_idx, (level_raw, level_display, cat_class, level_desc) in enumerate(LEVELS, start=1):
@@ -687,7 +719,22 @@ def build_site():
 
         /* ================= HERO ================= */
         .hero {{
-            padding: 1.5rem 0 0.75rem;
+            padding: 1.25rem 0 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.35rem;
+        }}
+
+        .hero-top-grid {{
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: clamp(1.5rem, 4vw, 3rem);
+            align-items: center;
+        }}
+
+        .hero-copy {{
             display: flex;
             flex-direction: column;
             align-items: flex-start;
@@ -701,7 +748,7 @@ def build_site():
             gap: 0.5rem;
             background: var(--olive);
             color: var(--olive-fg);
-            border: 2px solid var(--ink);
+            border: 2px solid var(--border);
             border-radius: 999px;
             padding: 0.28rem 0.9rem;
             font-family: var(--font-mono);
@@ -711,26 +758,17 @@ def build_site():
         }}
 
         h1 {{
-            font-size: clamp(2.35rem, 6.8vw, 4.9rem);
+            font-size: clamp(2.5rem, 6.5vw, 4.9rem);
             font-weight: 800;
             line-height: 0.98;
             color: var(--ink);
             max-width: 14ch;
         }}
 
-        .hero-row {{
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 1.25rem;
-        }}
-
         .hero-desc {{
-            font-size: 1.05rem;
+            font-size: 1.04rem;
             color: var(--muted);
-            max-width: 42rem;
+            max-width: 38rem;
             line-height: 1.6;
         }}
 
@@ -738,6 +776,217 @@ def build_site():
             display: flex;
             flex-wrap: wrap;
             gap: 0.75rem;
+            margin-top: 0.2rem;
+        }}
+
+        /* ================= HERO 3D FACE CAROUSEL ================= */
+        .hero-carousel {{
+            width: 100%;
+            max-width: 26rem;
+            justify-self: end;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 1.75rem;
+            box-shadow: 0 7px 0 var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }}
+
+        .carousel-stage {{
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            background: var(--stone-soft);
+            cursor: pointer;
+            user-select: none;
+        }}
+
+        .carousel-slide {{
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.045);
+            transition: opacity 0.55s ease, transform 0.6s ease;
+            pointer-events: none;
+        }}
+
+        .carousel-slide.active {{
+            opacity: 1;
+            transform: scale(1);
+        }}
+
+        .carousel-overlay-top {{
+            position: absolute;
+            top: 0.85rem;
+            left: 0.85rem;
+            right: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 3;
+            pointer-events: none;
+        }}
+
+        .carousel-counter {{
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: var(--surface);
+            color: var(--ink);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.22rem 0.68rem;
+            box-shadow: 0 3px 0 var(--shadow);
+        }}
+
+        .carousel-arrows {{
+            display: inline-flex;
+            gap: 0.4rem;
+            pointer-events: auto;
+        }}
+
+        .carousel-arrow {{
+            width: 2.15rem;
+            height: 2.15rem;
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--ink);
+            border: 2px solid var(--border);
+            box-shadow: 0 3px 0 var(--shadow);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.14s, transform 0.12s;
+        }}
+
+        .carousel-arrow:hover {{
+            background: var(--olive);
+            color: var(--olive-fg);
+            transform: translateY(-1px);
+        }}
+
+        .carousel-arrow:active {{
+            transform: translateY(2px);
+        }}
+
+        .carousel-footer {{
+            padding: 0.95rem 1.15rem 1rem;
+            border-top: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: var(--surface);
+        }}
+
+        .carousel-title-row {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }}
+
+        .carousel-title {{
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.15;
+        }}
+
+        .carousel-open-btn {{
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--teal);
+            color: var(--teal-fg);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.22rem 0.7rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, color 0.15s;
+        }}
+
+        .carousel-open-btn:hover {{
+            background: var(--terracotta);
+            color: var(--terracotta-fg);
+        }}
+
+        .carousel-caption {{
+            font-size: 0.85rem;
+            line-height: 1.45;
+            color: var(--muted);
+            min-height: 2.5rem;
+        }}
+
+        .carousel-bottom-row {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-top: 0.15rem;
+        }}
+
+        .carousel-origin {{
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }}
+
+        .carousel-dots {{
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }}
+
+        .carousel-dot {{
+            width: 0.58rem;
+            height: 0.58rem;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background: var(--stone-soft);
+            cursor: pointer;
+            padding: 0;
+            transition: width 0.25s ease, background 0.2s ease;
+        }}
+
+        .carousel-dot.active {{
+            width: 1.6rem;
+            background: var(--teal);
+        }}
+
+        .modal-title-row {{
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }}
+
+        .modal-avatar {{
+            display: none;
+            width: 4.1rem;
+            height: 4.1rem;
+            border-radius: 1rem;
+            object-fit: cover;
+            border: 2px solid var(--border);
+            box-shadow: 0 3px 0 var(--shadow);
+            flex-shrink: 0;
+        }}
+
+        .modal-avatar.visible {{
+            display: block;
         }}
 
         .tactile-btn {{
@@ -2148,6 +2397,13 @@ def build_site():
                 padding: 0.45rem 0.5rem;
                 font-size: 0.82rem;
             }}
+            .hero-top-grid {{
+                grid-template-columns: 1fr;
+            }}
+            .hero-carousel {{
+                justify-self: center;
+                max-width: 24rem;
+            }}
             .controls-bar {{
                 grid-template-columns: 1fr;
             }}
@@ -2245,13 +2501,39 @@ def build_site():
         <!-- VIEW 1: ENCYCLOPEDIA -->
         <main id="view-encyclopedia" class="view-panel active">
             <section class="hero">
-                <span class="hero-eyebrow">Енциклопедія людських емоцій · 154 записи · {cultural_count} культурних термінів</span>
-                <h1>Амае</h1>
-                <div class="hero-row">
-                    <p class="hero-desc">Інтерактивний польовий довідник «емоційної погоди» за книгою Тіффані Вотт Сміт <b>«Книга людських емоцій»</b>. Досліджуйте історії, культурні ритуали й тонкі відтінки внутрішніх станів — та збирайте власну колекцію почуттів.</p>
-                    <div class="hero-cta-group">
-                        <button type="button" class="tactile-btn" onclick="switchView('game')">Зіграти в Ловця погоди →</button>
-                        <button type="button" class="tactile-btn secondary" onclick="randomEmotion()">Випадкова емоція</button>
+                <div class="hero-top-grid">
+                    <div class="hero-copy">
+                        <span class="hero-eyebrow">Енциклопедія людських емоцій · 154 записи · {cultural_count} культурних термінів</span>
+                        <h1>Амае</h1>
+                        <p class="hero-desc">Інтерактивний польовий довідник «емоційної погоди» за книгою Тіффані Вотт Сміт <b>«Книга людських емоцій»</b>. Досліджуйте історії, культурні ритуали й тонкі відтінки внутрішніх станів — та збирайте власну колекцію почуттів.</p>
+                        <div class="hero-cta-group">
+                            <button type="button" class="tactile-btn" onclick="switchView('game')">Зіграти в Ловця погоди →</button>
+                            <button type="button" class="tactile-btn secondary" onclick="randomEmotion()">Випадкова емоція</button>
+                        </div>
+                    </div>
+
+                    <div class="hero-carousel" id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="Галерея облич емоцій">
+                        <div class="carousel-stage" id="carouselStage" onclick="openActiveCarouselEmotion()" title="Натисни, щоб відкрити досьє цієї емоції">
+                            <div class="carousel-overlay-top">
+                                <span class="carousel-counter" id="carouselCounter">01 / 06</span>
+                                <div class="carousel-arrows">
+                                    <button type="button" class="carousel-arrow" aria-label="Попередня емоція" onclick="event.stopPropagation(); stepCarousel(-1);">←</button>
+                                    <button type="button" class="carousel-arrow" aria-label="Наступна емоція" onclick="event.stopPropagation(); stepCarousel(1);">→</button>
+                                </div>
+                            </div>{carousel_imgs_html}
+                        </div>
+                        <div class="carousel-footer">
+                            <div class="carousel-title-row">
+                                <span class="carousel-title" id="carouselTitle">{escape_html(first_slide['title'])}</span>
+                                <button type="button" class="carousel-open-btn" onclick="openActiveCarouselEmotion()">Досьє →</button>
+                            </div>
+                            <p class="carousel-caption" id="carouselCaption">{escape_html(first_slide['summary'])}</p>
+                            <div class="carousel-bottom-row">
+                                <span class="carousel-origin" id="carouselOrigin">{escape_html(first_slide['origin'])}</span>
+                                <div class="carousel-dots" id="carouselDots">{carousel_dots_html}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -2558,7 +2840,10 @@ def build_site():
                     <button type="button" class="modal-back-btn" id="modalBackBtn" onclick="modalGoBack()">← Назад</button>
                     <button type="button" class="modal-close" aria-label="Закрити" onclick="closeModal()">×</button>
                 </div>
-                <h2 id="modalTitle">Назва Емоції</h2>
+                <div class="modal-title-row">
+                    <img id="modalAvatar" class="modal-avatar" alt="">
+                    <h2 id="modalTitle">Назва Емоції</h2>
+                </div>
                 <div class="modal-meta-pills">
                     <span class="modal-pill" id="modalOriginPill">Походження</span>
                     <span class="modal-pill" id="modalValencePill">Валентність</span>
@@ -2857,6 +3142,16 @@ def build_site():
             markDiscovered(id);
 
             document.getElementById('modalTitle').textContent = emo.title;
+            const modalAvatar = document.getElementById('modalAvatar');
+            const avatarSrc = CAROUSEL_IMAGE_MAP[emo.id];
+            if (avatarSrc) {{
+                modalAvatar.src = avatarSrc;
+                modalAvatar.alt = `${{emo.title}} — 3D портрет`;
+                modalAvatar.classList.add('visible');
+            }} else {{
+                modalAvatar.classList.remove('visible');
+                modalAvatar.removeAttribute('src');
+            }}
             document.getElementById('modalOriginPill').textContent = emo.origin;
             document.getElementById('modalValencePill').textContent = emo.valenceLabel;
             document.getElementById('modalLevelPill').textContent = emo.levelTitle;
@@ -3269,6 +3564,74 @@ def build_site():
             }});
         }}
 
+        /* ================= HERO 3D FACE CAROUSEL ================= */
+        const CAROUSEL_SLIDES = {carousel_slides_json};
+        const CAROUSEL_IMAGE_MAP = Object.fromEntries(CAROUSEL_SLIDES.map(s => [s.id, s.img]));
+        let carouselIndex = 0;
+        let carouselTimer = null;
+        let carouselPaused = false;
+        let touchStartX = null;
+
+        function renderCarousel() {{
+            const slide = CAROUSEL_SLIDES[carouselIndex];
+            if (!slide) return;
+            document.querySelectorAll('#carouselStage .carousel-slide').forEach((img, i) => {{
+                img.classList.toggle('active', i === carouselIndex);
+            }});
+            document.querySelectorAll('#carouselDots .carousel-dot').forEach((dot, i) => {{
+                dot.classList.toggle('active', i === carouselIndex);
+            }});
+            document.getElementById('carouselCounter').textContent =
+                `${{String(carouselIndex + 1).padStart(2, '0')}} / ${{String(CAROUSEL_SLIDES.length).padStart(2, '0')}}`;
+            document.getElementById('carouselTitle').textContent = slide.title;
+            document.getElementById('carouselCaption').textContent = slide.summary;
+            document.getElementById('carouselOrigin').textContent = slide.origin;
+        }}
+
+        function goToCarouselSlide(idx) {{
+            carouselIndex = ((idx % CAROUSEL_SLIDES.length) + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
+            renderCarousel();
+            restartCarouselTimer();
+        }}
+
+        function stepCarousel(delta) {{
+            goToCarouselSlide(carouselIndex + delta);
+        }}
+
+        function openActiveCarouselEmotion() {{
+            const slide = CAROUSEL_SLIDES[carouselIndex];
+            if (slide) openEmotionById(slide.id);
+        }}
+
+        function restartCarouselTimer() {{
+            if (carouselTimer) clearInterval(carouselTimer);
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduceMotion) return;
+            carouselTimer = setInterval(() => {{
+                if (!carouselPaused && !currentModalId) {{
+                    carouselIndex = (carouselIndex + 1) % CAROUSEL_SLIDES.length;
+                    renderCarousel();
+                }}
+            }}, 4200);
+        }}
+
+        const heroCarouselEl = document.getElementById('heroCarousel');
+        if (heroCarouselEl) {{
+            heroCarouselEl.addEventListener('mouseenter', () => {{ carouselPaused = true; }});
+            heroCarouselEl.addEventListener('mouseleave', () => {{ carouselPaused = false; }});
+            heroCarouselEl.addEventListener('focusin', () => {{ carouselPaused = true; }});
+            heroCarouselEl.addEventListener('focusout', () => {{ carouselPaused = false; }});
+            heroCarouselEl.addEventListener('touchstart', (e) => {{
+                if (e.touches && e.touches.length) touchStartX = e.touches[0].clientX;
+            }}, {{ passive: true }});
+            heroCarouselEl.addEventListener('touchend', (e) => {{
+                if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > 40) stepCarousel(dx < 0 ? 1 : -1);
+                touchStartX = null;
+            }}, {{ passive: true }});
+        }}
+
         /* ================= SCROLL TO TOP ================= */
         function scrollToTop() {{
             window.scrollTo({{ top: 0, behavior: 'smooth' }});
@@ -3282,6 +3645,8 @@ def build_site():
         // Initial hydration
         syncDiscoveredUI();
         updateCompass(true);
+        renderCarousel();
+        restartCarouselTimer();
     </script>
 </body>
 </html>
