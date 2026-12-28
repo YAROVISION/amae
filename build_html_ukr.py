@@ -2644,6 +2644,24 @@ def build_site():
                 colors: ['#798F60', '#B4AFAC', '#BB4E58', '#B7C397', '#873A46'],
                 pageBg: '#171516',
                 dark: true
+            }},
+            {{
+                name: 'Хвойний гранат',
+                colors: ['#6c0503', '#828c84', '#d02a2a', '#9f7453', '#1e2625'],
+                pageBg: '#1e2625',
+                dark: true
+            }},
+            {{
+                name: 'Махагоні',
+                colors: ['#5a381b', '#818181', '#a0302d', '#c09669', '#3b1615'],
+                pageBg: '#3b1615',
+                dark: true
+            }},
+            {{
+                name: 'Кедр і мідь',
+                colors: ['#4F4B40', '#D2A16E', '#B55E28', '#3F2512', '#232E20'],
+                pageBg: '#232E20',
+                dark: true
             }}
         ];
 
@@ -2681,28 +2699,33 @@ def build_site():
             const isDark = Boolean(theme.dark);
             const root = document.documentElement.style;
 
+            const bgPage = theme.pageBg || (isDark ? '#171516' : mixColors(c2, '#ffffff', 0.88));
+            const darkSurface = isDark ? mixColors(bgPage, '#ffffff', 0.06) : '#ffffff';
+            const darkSurfaceAlt = isDark ? mixColors(bgPage, '#ffffff', 0.11) : '#f4f3ef';
+            const [sr, sg, sb] = hexToRgb(darkSurface);
+
             root.colorScheme = isDark ? 'dark' : 'light';
             root.setProperty('--ink', isDark ? '#F2EFED' : '#141414');
             root.setProperty('--muted', isDark ? c2 : '#55524f');
             root.setProperty('--border', isDark ? c2 : '#141414');
             root.setProperty('--shadow', isDark ? '#0a0909' : '#141414');
-            root.setProperty('--surface', isDark ? '#232022' : '#ffffff');
-            root.setProperty('--surface-alt', isDark ? '#2d292b' : '#f4f3ef');
-            root.setProperty('--header-bg', isDark ? 'rgba(35, 32, 34, 0.94)' : 'rgba(255, 255, 255, 0.96)');
+            root.setProperty('--surface', darkSurface);
+            root.setProperty('--surface-alt', darkSurfaceAlt);
+            root.setProperty('--header-bg', isDark ? `rgba(${{sr}}, ${{sg}}, ${{sb}}, 0.94)` : 'rgba(255, 255, 255, 0.96)');
 
             root.setProperty('--teal', c1);
             root.setProperty('--teal-fg', getContrastFg(c1));
             root.setProperty('--stone', c2);
             root.setProperty('--stone-fg', getContrastFg(c2));
-            root.setProperty('--stone-soft', isDark ? mixColors(c2, '#171516', 0.72) : mixColors(c2, '#ffffff', 0.58));
+            root.setProperty('--stone-soft', isDark ? mixColors(c2, bgPage, 0.72) : mixColors(c2, '#ffffff', 0.58));
             root.setProperty('--terracotta', c3);
             root.setProperty('--terracotta-fg', getContrastFg(c3));
             root.setProperty('--olive', c4);
             root.setProperty('--olive-fg', getContrastFg(c4));
-            root.setProperty('--olive-soft', isDark ? mixColors(c4, '#171516', 0.68) : mixColors(c4, '#ffffff', 0.62));
+            root.setProperty('--olive-soft', isDark ? mixColors(c4, bgPage, 0.68) : mixColors(c4, '#ffffff', 0.62));
             root.setProperty('--moss', c5);
             root.setProperty('--moss-fg', getContrastFg(c5));
-            root.setProperty('--bg-page', theme.pageBg || (isDark ? '#171516' : mixColors(c2, '#ffffff', 0.88)));
+            root.setProperty('--bg-page', bgPage);
 
             const label = document.getElementById('themeLabelText');
             if (label) label.textContent = theme.name;
