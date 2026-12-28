@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Амае">
+  <defs>
+    <clipPath id="amae-clip">
+      <rect x="4" y="4" width="56" height="56" rx="17"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#amae-clip)">
+    <rect x="4" y="4" width="56" height="56" fill="#ABA56E"/>
+    <circle cx="43" cy="22" r="10.5" fill="#C35036" stroke="#141414" stroke-width="3.5"/>
+    <path d="M 1 41 C 11 20, 29 21, 38 35 C 45 46, 54 44, 63 34 L 63 63 L 1 63 Z" fill="#1F665A" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="22" cy="45" r="5.5" fill="#FAF8F6" stroke="#141414" stroke-width="3.2"/>
+  </g>
+  <rect x="4" y="4" width="56" height="56" rx="17" fill="none" stroke="#141414" stroke-width="4"/>
+</svg>
