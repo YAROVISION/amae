@@ -2809,7 +2809,7 @@ def build_site():
                 <button type="button" class="nav-tab active" data-view="encyclopedia" onclick="switchView('encyclopedia')">Енциклопедія</button>
                 <button type="button" class="nav-tab" data-view="game" onclick="switchView('game')">Грати <span class="nav-pill-tag">2 режими</span></button>
                 <button type="button" class="nav-tab" data-view="guide" onclick="switchView('guide')">Про книгу</button>
-                <a href="psychotypes.html" class="nav-tab">7 психотипів</a>
+                <a href="psychotypes.html" class="nav-tab">Психотипи</a>
             </nav>
 
             <div class="header-actions">

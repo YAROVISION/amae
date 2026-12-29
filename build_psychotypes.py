@@ -1376,7 +1376,7 @@ def build_psychotypes_page():
                 <a href="index.html" class="nav-tab">Енциклопедія</a>
                 <a href="index.html#view-game" class="nav-tab">Грати</a>
                 <a href="index.html#view-guide" class="nav-tab">Про книгу</a>
-                <a href="psychotypes.html" class="nav-tab active" aria-current="page">7 психотипів</a>
+                <a href="psychotypes.html" class="nav-tab active" aria-current="page">Психотипи</a>
             </nav>
 
             <div class="header-actions">
