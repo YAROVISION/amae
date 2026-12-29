@@ -2,8 +2,11 @@ import glob
 import json
 import os
 import re
+import sys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE_DIR)
+from theme_config import color_themes_js
 CONTENT_JSON_PATH = os.path.join(BASE_DIR, "emotions_content_uk.json")
 SEGMENTS_DIR = os.path.join(BASE_DIR, "segments")
 
@@ -385,6 +388,7 @@ def build_site():
     carousel_slides_json = json.dumps(carousel_slides_data, ensure_ascii=False)
     first_slide = carousel_slides_data[0]
     total_slides_str = f"{len(carousel_slides_data):02d}"
+    themes_js = color_themes_js()
 
     # Pre-render encyclopedia sections for fast initial paint & SEO
     sections_html = ""
@@ -594,19 +598,20 @@ def build_site():
 
         .nav-tab {{
             font-family: var(--font-body);
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 800;
             color: var(--ink);
             background: transparent;
             border: 2px solid transparent;
             border-radius: 999px;
-            padding: 0.42rem 1rem;
+            padding: 0.42rem 0.9rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.38rem;
             transition: background 0.15s, color 0.15s, transform 0.12s;
             white-space: nowrap;
+            text-decoration: none;
         }}
 
         .nav-tab:hover {{
@@ -2804,6 +2809,7 @@ def build_site():
                 <button type="button" class="nav-tab active" data-view="encyclopedia" onclick="switchView('encyclopedia')">Енциклопедія</button>
                 <button type="button" class="nav-tab" data-view="game" onclick="switchView('game')">Грати <span class="nav-pill-tag">2 режими</span></button>
                 <button type="button" class="nav-tab" data-view="guide" onclick="switchView('guide')">Про книгу</button>
+                <a href="psychotypes.html" class="nav-tab">7 психотипів</a>
             </nav>
 
             <div class="header-actions">
@@ -3135,6 +3141,7 @@ def build_site():
                         <li><button type="button" class="footer-link-btn" onclick="switchView('game'); switchGameMode('detective');">Гра: Емоційний детектив</button></li>
                         <li><button type="button" class="footer-link-btn" onclick="switchView('game'); switchGameMode('compass');">Гра: Компас мого стану</button></li>
                         <li><button type="button" class="footer-link-btn" onclick="switchView('guide', true)">Про книгу · Польовий довідник</button></li>
+                        <li><a href="psychotypes.html" class="footer-link-btn">7 психотипів · Методика 7 радикалів</a></li>
                     </ul>
                 </div>
 
@@ -3223,77 +3230,8 @@ def build_site():
         const STORAGE_KEY = 'amae_discovered_v1';
         const THEME_STORAGE_KEY = 'amae_theme_idx_v1';
 
-        /* ================= COLOR THEMES (додавайте нові палітри сюди!) =================
-           Формат кожної теми:
-           {{ name: "Назва", colors: [основний, світлий_нейтральний, теплий_акцент, другий_акцент, глибокий_акцент], pageBg?: "#..." }}
-           Контраст тексту (#fff / #141414) і м'які відтінки обчислюються автоматично!
-        */
-        const COLOR_THEMES = [
-            {{
-                name: 'Ботаніка',
-                colors: ['#1F665A', '#CDC6C3', '#C35036', '#ABA56E', '#5F5A10'],
-                pageBg: '#faf8f6'
-            }},
-            {{
-                name: 'Неон Поп',
-                colors: ['#2438E8', '#F1EEFC', '#FF6B4A', '#C9F25A', '#2F5D50'],
-                pageBg: '#ffffff'
-            }},
-            {{
-                name: 'Теплий папір',
-                colors: ['#486789', '#E6E2CF', '#BC4129', '#D9C89E', '#42623E'],
-                pageBg: '#f0eddf'
-            }},
-            {{
-                name: 'Кава й бурштин',
-                colors: ['#65483D', '#9E8279', '#BC2041', '#FDBF6E', '#564C55'],
-                pageBg: '#faf7f5'
-            }},
-            {{
-                name: 'Пилова троянда',
-                colors: ['#3A362E', '#DDCACE', '#D45F5F', '#E9A098', '#7C7B6F'],
-                pageBg: '#fbf8f9'
-            }},
-            {{
-                name: 'Лісовий сад',
-                colors: ['#014022', '#84B09F', '#E45545', '#C98F70', '#6D972E'],
-                pageBg: '#f6faf8'
-            }},
-            {{
-                name: 'Морський бриз',
-                colors: ['#1B78AF', '#DFE1E0', '#D28782', '#EBC678', '#B4C6D0'],
-                pageBg: '#f7f9fa'
-            }},
-            {{
-                name: 'Коріння й гранат',
-                colors: ['#3C3229', '#6A5C54', '#E7242D', '#FC5F6A', '#733722'],
-                pageBg: '#faf6f5'
-            }},
-            {{
-                name: 'Нічний сад',
-                colors: ['#798F60', '#B4AFAC', '#BB4E58', '#B7C397', '#873A46'],
-                pageBg: '#171516',
-                dark: true
-            }},
-            {{
-                name: 'Хвойний гранат',
-                colors: ['#6c0503', '#828c84', '#d02a2a', '#9f7453', '#1e2625'],
-                pageBg: '#1e2625',
-                dark: true
-            }},
-            {{
-                name: 'Махагоні',
-                colors: ['#5a381b', '#818181', '#a0302d', '#c09669', '#3b1615'],
-                pageBg: '#3b1615',
-                dark: true
-            }},
-            {{
-                name: 'Кедр і мідь',
-                colors: ['#4F4B40', '#D2A16E', '#B55E28', '#3F2512', '#232E20'],
-                pageBg: '#232E20',
-                dark: true
-            }}
-        ];
+        /* ================= COLOR THEMES (спільне джерело: theme_config.py) ================= */
+        const COLOR_THEMES = {themes_js};
 
         let currentThemeIdx = 0;
 
@@ -4148,11 +4086,29 @@ def build_site():
             btn.classList.toggle('visible', window.scrollY > 360);
         }});
 
+        /* ================= DEEP-LINK HASH ROUTING ================= */
+        function handleUrlHash() {{
+            const h = window.location.hash || '';
+            if (h.startsWith('#emotion=')) {{
+                const id = decodeURIComponent(h.slice('#emotion='.length));
+                if (EMOTION_MAP[id]) {{
+                    switchView('encyclopedia', false);
+                    openEmotionById(id);
+                }}
+            }} else if (h === '#view-game') {{
+                switchView('game', true);
+            }} else if (h === '#view-guide') {{
+                switchView('guide', true);
+            }}
+        }}
+        window.addEventListener('hashchange', handleUrlHash);
+
         // Initial hydration
         syncDiscoveredUI();
         updateCompass(true);
         renderCarousel(true);
         restartCarouselTimer();
+        handleUrlHash();
     </script>
 </body>
 </html>
