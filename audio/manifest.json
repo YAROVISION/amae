@@ -1,0 +1,772 @@
+{
+  "ABHIMAN": {
+    "duration": 29.6,
+    "file": "audio/emotions/abhiman.mp3",
+    "slug": "abhiman"
+  },
+  "ACEDIA": {
+    "duration": 33.0,
+    "file": "audio/emotions/acedia.mp3",
+    "slug": "acedia"
+  },
+  "AL": {
+    "duration": 36.5,
+    "file": "audio/emotions/al.mp3",
+    "slug": "al"
+  },
+  "AMAE": {
+    "duration": 32.6,
+    "file": "audio/emotions/amae.mp3",
+    "slug": "amae"
+  },
+  "AMBIGUPHOBIA": {
+    "duration": 40.8,
+    "file": "audio/emotions/ambiguphobia.mp3",
+    "slug": "ambiguphobia"
+  },
+  "ANGER": {
+    "duration": 32.2,
+    "file": "audio/emotions/anger.mp3",
+    "slug": "anger"
+  },
+  "ANTICIPATION": {
+    "duration": 35.1,
+    "file": "audio/emotions/anticipation.mp3",
+    "slug": "anticipation"
+  },
+  "ANXIETY": {
+    "duration": 45.4,
+    "file": "audio/emotions/anxiety.mp3",
+    "slug": "anxiety"
+  },
+  "APATHY": {
+    "duration": 34.4,
+    "file": "audio/emotions/apathy.mp3",
+    "slug": "apathy"
+  },
+  "AWUMBUK": {
+    "duration": 22.7,
+    "file": "audio/emotions/awumbuk.mp3",
+    "slug": "awumbuk"
+  },
+  "BAFFLEMENT": {
+    "duration": 32.6,
+    "file": "audio/emotions/bafflement.mp3",
+    "slug": "bafflement"
+  },
+  "BASOREXIA": {
+    "duration": 41.4,
+    "file": "audio/emotions/basorexia.mp3",
+    "slug": "basorexia"
+  },
+  "BEFUDDLEMENT": {
+    "duration": 35.3,
+    "file": "audio/emotions/befuddlement.mp3",
+    "slug": "befuddlement"
+  },
+  "BEWILDERMENT": {
+    "duration": 30.6,
+    "file": "audio/emotions/bewilderment.mp3",
+    "slug": "bewilderment"
+  },
+  "BOREDOM": {
+    "duration": 39.3,
+    "file": "audio/emotions/boredom.mp3",
+    "slug": "boredom"
+  },
+  "BRABANT": {
+    "duration": 33.8,
+    "file": "audio/emotions/brabant.mp3",
+    "slug": "brabant"
+  },
+  "BROODINESS": {
+    "duration": 29.9,
+    "file": "audio/emotions/broodiness.mp3",
+    "slug": "broodiness"
+  },
+  "CALM": {
+    "duration": 31.4,
+    "file": "audio/emotions/calm.mp3",
+    "slug": "calm"
+  },
+  "CAREFREE": {
+    "duration": 31.6,
+    "file": "audio/emotions/carefree.mp3",
+    "slug": "carefree"
+  },
+  "CHEERFULNESS": {
+    "duration": 41.4,
+    "file": "audio/emotions/cheerfulness.mp3",
+    "slug": "cheerfulness"
+  },
+  "CHEESED (Off)": {
+    "duration": 34.9,
+    "file": "audio/emotions/cheesed-off.mp3",
+    "slug": "cheesed-off"
+  },
+  "CLAUSTROPHOBIA": {
+    "duration": 33.3,
+    "file": "audio/emotions/claustrophobia.mp3",
+    "slug": "claustrophobia"
+  },
+  "COLLYWOBBLES The": {
+    "duration": 28.1,
+    "file": "audio/emotions/collywobbles-the.mp3",
+    "slug": "collywobbles-the"
+  },
+  "COMFORT": {
+    "duration": 30.8,
+    "file": "audio/emotions/comfort.mp3",
+    "slug": "comfort"
+  },
+  "COMPASSION": {
+    "duration": 27.3,
+    "file": "audio/emotions/compassion.mp3",
+    "slug": "compassion"
+  },
+  "COMPERSION": {
+    "duration": 32.8,
+    "file": "audio/emotions/compersion.mp3",
+    "slug": "compersion"
+  },
+  "CONFIDENCE": {
+    "duration": 37.5,
+    "file": "audio/emotions/confidence.mp3",
+    "slug": "confidence"
+  },
+  "CONTEMPT": {
+    "duration": 37.6,
+    "file": "audio/emotions/contempt.mp3",
+    "slug": "contempt"
+  },
+  "CONTENTMENT": {
+    "duration": 38.7,
+    "file": "audio/emotions/contentment.mp3",
+    "slug": "contentment"
+  },
+  "COURAGE": {
+    "duration": 26.5,
+    "file": "audio/emotions/courage.mp3",
+    "slug": "courage"
+  },
+  "CURIOSITY": {
+    "duration": 42.8,
+    "file": "audio/emotions/curiosity.mp3",
+    "slug": "curiosity"
+  },
+  "CYBERCHONDRIA": {
+    "duration": 34.1,
+    "file": "audio/emotions/cyberchondria.mp3",
+    "slug": "cyberchondria"
+  },
+  "DELIGHT": {
+    "duration": 35.2,
+    "file": "audio/emotions/delight.mp3",
+    "slug": "delight"
+  },
+  "DESIRE": {
+    "duration": 36.6,
+    "file": "audio/emotions/desire.mp3",
+    "slug": "desire"
+  },
+  "DESPAIR": {
+    "duration": 32.5,
+    "file": "audio/emotions/despair.mp3",
+    "slug": "despair"
+  },
+  "DISAPPEAR The Desire to": {
+    "duration": 35.1,
+    "file": "audio/emotions/disappear-the-desire-to.mp3",
+    "slug": "disappear-the-desire-to"
+  },
+  "DISAPPOINTMENT": {
+    "duration": 35.6,
+    "file": "audio/emotions/disappointment.mp3",
+    "slug": "disappointment"
+  },
+  "DISGRUNTLEMENT": {
+    "duration": 39.9,
+    "file": "audio/emotions/disgruntlement.mp3",
+    "slug": "disgruntlement"
+  },
+  "DISGUST": {
+    "duration": 29.7,
+    "file": "audio/emotions/disgust.mp3",
+    "slug": "disgust"
+  },
+  "DISMAY": {
+    "duration": 28.1,
+    "file": "audio/emotions/dismay.mp3",
+    "slug": "dismay"
+  },
+  "DOLCE FAR NIENTE": {
+    "duration": 35.4,
+    "file": "audio/emotions/dolce-far-niente.mp3",
+    "slug": "dolce-far-niente"
+  },
+  "DPAYSEMENT": {
+    "duration": 26.9,
+    "file": "audio/emotions/dpaysement.mp3",
+    "slug": "dpaysement"
+  },
+  "DREAD": {
+    "duration": 34.2,
+    "file": "audio/emotions/dread.mp3",
+    "slug": "dread"
+  },
+  "ECSTASY": {
+    "duration": 26.9,
+    "file": "audio/emotions/ecstasy.mp3",
+    "slug": "ecstasy"
+  },
+  "EMBARRASSMENT": {
+    "duration": 36.3,
+    "file": "audio/emotions/embarrassment.mp3",
+    "slug": "embarrassment"
+  },
+  "EMPATHY": {
+    "duration": 40.1,
+    "file": "audio/emotions/empathy.mp3",
+    "slug": "empathy"
+  },
+  "ENVY": {
+    "duration": 31.3,
+    "file": "audio/emotions/envy.mp3",
+    "slug": "envy"
+  },
+  "EUPHORIA": {
+    "duration": 28.0,
+    "file": "audio/emotions/euphoria.mp3",
+    "slug": "euphoria"
+  },
+  "EXASPERATION": {
+    "duration": 36.6,
+    "file": "audio/emotions/exasperation.mp3",
+    "slug": "exasperation"
+  },
+  "EXCITEMENT": {
+    "duration": 25.4,
+    "file": "audio/emotions/excitement.mp3",
+    "slug": "excitement"
+  },
+  "FAGO": {
+    "duration": 33.9,
+    "file": "audio/emotions/fago.mp3",
+    "slug": "fago"
+  },
+  "FEAR": {
+    "duration": 38.1,
+    "file": "audio/emotions/fear.mp3",
+    "slug": "fear"
+  },
+  "FEELING GOOD (About Yourself)": {
+    "duration": 28.5,
+    "file": "audio/emotions/feeling-good-about-yourself.mp3",
+    "slug": "feeling-good-about-yourself"
+  },
+  "FORMAL FEELING A": {
+    "duration": 38.6,
+    "file": "audio/emotions/formal-feeling-a.mp3",
+    "slug": "formal-feeling-a"
+  },
+  "FRAUD Feeling Like a": {
+    "duration": 38.2,
+    "file": "audio/emotions/fraud-feeling-like-a.mp3",
+    "slug": "fraud-feeling-like-a"
+  },
+  "FRUSTRATION": {
+    "duration": 32.6,
+    "file": "audio/emotions/frustration.mp3",
+    "slug": "frustration"
+  },
+  "GEZELLIGHEID": {
+    "duration": 38.7,
+    "file": "audio/emotions/gezelligheid.mp3",
+    "slug": "gezelligheid"
+  },
+  "GLADSOMENESS": {
+    "duration": 35.6,
+    "file": "audio/emotions/gladsomeness.mp3",
+    "slug": "gladsomeness"
+  },
+  "GLEE": {
+    "duration": 27.9,
+    "file": "audio/emotions/glee.mp3",
+    "slug": "glee"
+  },
+  "GRATITUDE": {
+    "duration": 30.1,
+    "file": "audio/emotions/gratitude.mp3",
+    "slug": "gratitude"
+  },
+  "GRENG JAI": {
+    "duration": 33.3,
+    "file": "audio/emotions/greng-jai.mp3",
+    "slug": "greng-jai"
+  },
+  "GRIEF": {
+    "duration": 26.4,
+    "file": "audio/emotions/grief.mp3",
+    "slug": "grief"
+  },
+  "GUILT": {
+    "duration": 35.7,
+    "file": "audio/emotions/guilt.mp3",
+    "slug": "guilt"
+  },
+  "HAN": {
+    "duration": 29.7,
+    "file": "audio/emotions/han.mp3",
+    "slug": "han"
+  },
+  "HAPPINESS": {
+    "duration": 40.3,
+    "file": "audio/emotions/happiness.mp3",
+    "slug": "happiness"
+  },
+  "HATRED": {
+    "duration": 25.3,
+    "file": "audio/emotions/hatred.mp3",
+    "slug": "hatred"
+  },
+  "HEEBIE-JEEBIES The": {
+    "duration": 37.1,
+    "file": "audio/emotions/heebie-jeebies-the.mp3",
+    "slug": "heebie-jeebies-the"
+  },
+  "HIRAETH": {
+    "duration": 39.9,
+    "file": "audio/emotions/hiraeth.mp3",
+    "slug": "hiraeth"
+  },
+  "HOMEFULNESS": {
+    "duration": 33.3,
+    "file": "audio/emotions/homefulness.mp3",
+    "slug": "homefulness"
+  },
+  "HOMESICKNESS": {
+    "duration": 28.7,
+    "file": "audio/emotions/homesickness.mp3",
+    "slug": "homesickness"
+  },
+  "HOPEFULNESS": {
+    "duration": 31.2,
+    "file": "audio/emotions/hopefulness.mp3",
+    "slug": "hopefulness"
+  },
+  "HUFF In a": {
+    "duration": 26.0,
+    "file": "audio/emotions/huff-in-a.mp3",
+    "slug": "huff-in-a"
+  },
+  "HUMBLE Feeling": {
+    "duration": 25.1,
+    "file": "audio/emotions/humble-feeling.mp3",
+    "slug": "humble-feeling"
+  },
+  "HUMILIATION": {
+    "duration": 28.7,
+    "file": "audio/emotions/humiliation.mp3",
+    "slug": "humiliation"
+  },
+  "HUNGER": {
+    "duration": 30.1,
+    "file": "audio/emotions/hunger.mp3",
+    "slug": "hunger"
+  },
+  "HWYL": {
+    "duration": 31.9,
+    "file": "audio/emotions/hwyl.mp3",
+    "slug": "hwyl"
+  },
+  "Hoard The Urge to": {
+    "duration": 31.1,
+    "file": "audio/emotions/hoard-the-urge-to.mp3",
+    "slug": "hoard-the-urge-to"
+  },
+  "IJIRASHII": {
+    "duration": 31.2,
+    "file": "audio/emotions/ijirashii.mp3",
+    "slug": "ijirashii"
+  },
+  "IKTSUARPOK": {
+    "duration": 26.2,
+    "file": "audio/emotions/iktsuarpok.mp3",
+    "slug": "iktsuarpok"
+  },
+  "ILINX": {
+    "duration": 32.9,
+    "file": "audio/emotions/ilinx.mp3",
+    "slug": "ilinx"
+  },
+  "IMPATIENCE": {
+    "duration": 34.3,
+    "file": "audio/emotions/impatience.mp3",
+    "slug": "impatience"
+  },
+  "INDIGNATION": {
+    "duration": 29.4,
+    "file": "audio/emotions/indignation.mp3",
+    "slug": "indignation"
+  },
+  "INHABITIVENESS": {
+    "duration": 33.0,
+    "file": "audio/emotions/inhabitiveness.mp3",
+    "slug": "inhabitiveness"
+  },
+  "INSULTED Feeling": {
+    "duration": 31.7,
+    "file": "audio/emotions/insulted-feeling.mp3",
+    "slug": "insulted-feeling"
+  },
+  "IRRITATION": {
+    "duration": 35.1,
+    "file": "audio/emotions/irritation.mp3",
+    "slug": "irritation"
+  },
+  "JEALOUSY": {
+    "duration": 34.8,
+    "file": "audio/emotions/jealousy.mp3",
+    "slug": "jealousy"
+  },
+  "JOY": {
+    "duration": 32.2,
+    "file": "audio/emotions/joy.mp3",
+    "slug": "joy"
+  },
+  "KAUKOKAIPUU": {
+    "duration": 32.3,
+    "file": "audio/emotions/kaukokaipuu.mp3",
+    "slug": "kaukokaipuu"
+  },
+  "LAPPEL DU VIDE": {
+    "duration": 35.2,
+    "file": "audio/emotions/lappel-du-vide.mp3",
+    "slug": "lappel-du-vide"
+  },
+  "LIGET": {
+    "duration": 30.2,
+    "file": "audio/emotions/liget.mp3",
+    "slug": "liget"
+  },
+  "LITOST": {
+    "duration": 28.6,
+    "file": "audio/emotions/litost.mp3",
+    "slug": "litost"
+  },
+  "LONELINESS": {
+    "duration": 25.2,
+    "file": "audio/emotions/loneliness.mp3",
+    "slug": "loneliness"
+  },
+  "LOVE": {
+    "duration": 31.8,
+    "file": "audio/emotions/love.mp3",
+    "slug": "love"
+  },
+  "MALU": {
+    "duration": 30.9,
+    "file": "audio/emotions/malu.mp3",
+    "slug": "malu"
+  },
+  "MAN": {
+    "duration": 34.5,
+    "file": "audio/emotions/man.mp3",
+    "slug": "man"
+  },
+  "MATUTOLYPEA": {
+    "duration": 34.9,
+    "file": "audio/emotions/matutolypea.mp3",
+    "slug": "matutolypea"
+  },
+  "MEHAMEHA": {
+    "duration": 39.2,
+    "file": "audio/emotions/mehameha.mp3",
+    "slug": "mehameha"
+  },
+  "MELANCHOLY": {
+    "duration": 30.6,
+    "file": "audio/emotions/melancholy.mp3",
+    "slug": "melancholy"
+  },
+  "MIFFED A Bit": {
+    "duration": 34.6,
+    "file": "audio/emotions/miffed-a-bit.mp3",
+    "slug": "miffed-a-bit"
+  },
+  "MONO NO AWARE": {
+    "duration": 30.6,
+    "file": "audio/emotions/mono-no-aware.mp3",
+    "slug": "mono-no-aware"
+  },
+  "MORBID CURIOSITY": {
+    "duration": 31.7,
+    "file": "audio/emotions/morbid-curiosity.mp3",
+    "slug": "morbid-curiosity"
+  },
+  "MUDITA": {
+    "duration": 36.4,
+    "file": "audio/emotions/mudita.mp3",
+    "slug": "mudita"
+  },
+  "NAKHES": {
+    "duration": 27.1,
+    "file": "audio/emotions/nakhes.mp3",
+    "slug": "nakhes"
+  },
+  "NGINYIWARRARRINGU": {
+    "duration": 29.7,
+    "file": "audio/emotions/nginyiwarrarringu.mp3",
+    "slug": "nginyiwarrarringu"
+  },
+  "NOSTALGIA": {
+    "duration": 35.2,
+    "file": "audio/emotions/nostalgia.mp3",
+    "slug": "nostalgia"
+  },
+  "OIME": {
+    "duration": 37.2,
+    "file": "audio/emotions/oime.mp3",
+    "slug": "oime"
+  },
+  "OVERWHELMED Feeling": {
+    "duration": 26.1,
+    "file": "audio/emotions/overwhelmed-feeling.mp3",
+    "slug": "overwhelmed-feeling"
+  },
+  "PANIC": {
+    "duration": 29.6,
+    "file": "audio/emotions/panic.mp3",
+    "slug": "panic"
+  },
+  "PARANOIA": {
+    "duration": 33.6,
+    "file": "audio/emotions/paranoia.mp3",
+    "slug": "paranoia"
+  },
+  "PERVERSITY": {
+    "duration": 30.6,
+    "file": "audio/emotions/perversity.mp3",
+    "slug": "perversity"
+  },
+  "PEUR DES ESPACES": {
+    "duration": 33.9,
+    "file": "audio/emotions/peur-des-espaces.mp3",
+    "slug": "peur-des-espaces"
+  },
+  "PHILOPROGENITIVENESS": {
+    "duration": 35.8,
+    "file": "audio/emotions/philoprogenitiveness.mp3",
+    "slug": "philoprogenitiveness"
+  },
+  "PI YE A Fit of Q": {
+    "duration": 38.0,
+    "file": "audio/emotions/pi-ye-a-fit-of-q.mp3",
+    "slug": "pi-ye-a-fit-of-q"
+  },
+  "PITY": {
+    "duration": 29.1,
+    "file": "audio/emotions/pity.mp3",
+    "slug": "pity"
+  },
+  "POSTAL Going": {
+    "duration": 29.3,
+    "file": "audio/emotions/postal-going.mp3",
+    "slug": "postal-going"
+  },
+  "PRIDE": {
+    "duration": 31.6,
+    "file": "audio/emotions/pride.mp3",
+    "slug": "pride"
+  },
+  "PRONOIA": {
+    "duration": 34.5,
+    "file": "audio/emotions/pronoia.mp3",
+    "slug": "pronoia"
+  },
+  "RAGE": {
+    "duration": 28.1,
+    "file": "audio/emotions/rage.mp3",
+    "slug": "rage"
+  },
+  "REGRET": {
+    "duration": 35.5,
+    "file": "audio/emotions/regret.mp3",
+    "slug": "regret"
+  },
+  "RELIEF": {
+    "duration": 26.1,
+    "file": "audio/emotions/relief.mp3",
+    "slug": "relief"
+  },
+  "RELUCTANCE": {
+    "duration": 32.0,
+    "file": "audio/emotions/reluctance.mp3",
+    "slug": "reluctance"
+  },
+  "REMORSE": {
+    "duration": 41.4,
+    "file": "audio/emotions/remorse.mp3",
+    "slug": "remorse"
+  },
+  "REPROACHFULNESS": {
+    "duration": 36.4,
+    "file": "audio/emotions/reproachfulness.mp3",
+    "slug": "reproachfulness"
+  },
+  "RESENTMENT": {
+    "duration": 44.0,
+    "file": "audio/emotions/resentment.mp3",
+    "slug": "resentment"
+  },
+  "RINGXIETY": {
+    "duration": 32.8,
+    "file": "audio/emotions/ringxiety.mp3",
+    "slug": "ringxiety"
+  },
+  "RIVALRY": {
+    "duration": 34.5,
+    "file": "audio/emotions/rivalry.mp3",
+    "slug": "rivalry"
+  },
+  "ROAD RAGE": {
+    "duration": 32.1,
+    "file": "audio/emotions/road-rage.mp3",
+    "slug": "road-rage"
+  },
+  "RUINENLUST": {
+    "duration": 36.9,
+    "file": "audio/emotions/ruinenlust.mp3",
+    "slug": "ruinenlust"
+  },
+  "SADNESS": {
+    "duration": 30.8,
+    "file": "audio/emotions/sadness.mp3",
+    "slug": "sadness"
+  },
+  "SATISFACTION": {
+    "duration": 27.0,
+    "file": "audio/emotions/satisfaction.mp3",
+    "slug": "satisfaction"
+  },
+  "SAUDADE": {
+    "duration": 34.7,
+    "file": "audio/emotions/saudade.mp3",
+    "slug": "saudade"
+  },
+  "SCHADENFREUDE": {
+    "duration": 32.9,
+    "file": "audio/emotions/schadenfreude.mp3",
+    "slug": "schadenfreude"
+  },
+  "SELF-PITY": {
+    "duration": 36.1,
+    "file": "audio/emotions/self-pity.mp3",
+    "slug": "self-pity"
+  },
+  "SHAME": {
+    "duration": 33.0,
+    "file": "audio/emotions/shame.mp3",
+    "slug": "shame"
+  },
+  "SHOCK": {
+    "duration": 30.5,
+    "file": "audio/emotions/shock.mp3",
+    "slug": "shock"
+  },
+  "SMUGNESS": {
+    "duration": 38.4,
+    "file": "audio/emotions/smugness.mp3",
+    "slug": "smugness"
+  },
+  "SONG": {
+    "duration": 31.4,
+    "file": "audio/emotions/song.mp3",
+    "slug": "song"
+  },
+  "SURPRISE": {
+    "duration": 37.7,
+    "file": "audio/emotions/surprise.mp3",
+    "slug": "surprise"
+  },
+  "SUSPICION": {
+    "duration": 34.8,
+    "file": "audio/emotions/suspicion.mp3",
+    "slug": "suspicion"
+  },
+  "TECHNOSTRESS": {
+    "duration": 35.7,
+    "file": "audio/emotions/technostress.mp3",
+    "slug": "technostress"
+  },
+  "TERROR": {
+    "duration": 26.3,
+    "file": "audio/emotions/terror.mp3",
+    "slug": "terror"
+  },
+  "TORSCHLUSSPANIK": {
+    "duration": 35.2,
+    "file": "audio/emotions/torschlusspanik.mp3",
+    "slug": "torschlusspanik"
+  },
+  "TOSKA": {
+    "duration": 30.7,
+    "file": "audio/emotions/toska.mp3",
+    "slug": "toska"
+  },
+  "TRIUMPH": {
+    "duration": 29.8,
+    "file": "audio/emotions/triumph.mp3",
+    "slug": "triumph"
+  },
+  "UMPTY": {
+    "duration": 28.4,
+    "file": "audio/emotions/umpty.mp3",
+    "slug": "umpty"
+  },
+  "UNCERTAINTY": {
+    "duration": 28.1,
+    "file": "audio/emotions/uncertainty.mp3",
+    "slug": "uncertainty"
+  },
+  "VENGEFULNESS": {
+    "duration": 40.7,
+    "file": "audio/emotions/vengefulness.mp3",
+    "slug": "vengefulness"
+  },
+  "VERGENZA AJENA": {
+    "duration": 28.8,
+    "file": "audio/emotions/vergenza-ajena.mp3",
+    "slug": "vergenza-ajena"
+  },
+  "VIRAHA": {
+    "duration": 34.5,
+    "file": "audio/emotions/viraha.mp3",
+    "slug": "viraha"
+  },
+  "VULNERABILITY": {
+    "duration": 26.3,
+    "file": "audio/emotions/vulnerability.mp3",
+    "slug": "vulnerability"
+  },
+  "WANDERLUST": {
+    "duration": 26.1,
+    "file": "audio/emotions/wanderlust.mp3",
+    "slug": "wanderlust"
+  },
+  "WARM GLOW": {
+    "duration": 35.6,
+    "file": "audio/emotions/warm-glow.mp3",
+    "slug": "warm-glow"
+  },
+  "WONDER": {
+    "duration": 34.8,
+    "file": "audio/emotions/wonder.mp3",
+    "slug": "wonder"
+  },
+  "WORRY": {
+    "duration": 35.1,
+    "file": "audio/emotions/worry.mp3",
+    "slug": "worry"
+  }
+}

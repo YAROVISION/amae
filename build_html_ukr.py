@@ -281,11 +281,24 @@ def escape_html(s: str) -> str:
     )
 
 
+def slugify_key(key: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", key.lower().strip()).strip("-")
+
+
 def build_site():
     with open(CONTENT_JSON_PATH, encoding="utf-8") as f:
         uk_content = json.load(f)
 
     see_also_map = extract_all_see_also()
+
+    # Load audio manifest if generated
+    audio_manifest = {}
+    audio_manifest_path = os.path.join(BASE_DIR, "audio", "manifest.json")
+    if os.path.exists(audio_manifest_path):
+        with open(audio_manifest_path, encoding="utf-8") as f:
+            audio_manifest = json.load(f)
+
+    images_dir = os.path.join(BASE_DIR, "images", "emotions")
 
     # Build unified dataset for JS
     emotions_list = []
@@ -296,8 +309,21 @@ def build_site():
         rich = uk_content[key]
         val_class, val_code = val_lookup[val_name]
         lvl_num, lvl_title, lvl_class = level_lookup[level_raw]
+        slug = slugify_key(key)
+
+        img_rel = None
+        if os.path.exists(os.path.join(images_dir, f"{slug}.webp")):
+            img_rel = f"images/emotions/{slug}.webp"
+        elif os.path.exists(os.path.join(images_dir, f"{slug}.jpg")):
+            img_rel = f"images/emotions/{slug}.jpg"
+
+        aud_info = audio_manifest.get(key)
+        aud_rel = aud_info["file"] if aud_info and os.path.exists(os.path.join(BASE_DIR, aud_info["file"])) else None
+        aud_dur = aud_info["duration"] if aud_rel else None
+
         emotions_list.append({
             "id": key,
+            "slug": slug,
             "num": idx,
             "title": ukr_title,
             "orig": DISPLAY_ORIGINAL_FIXES.get(key, key.title()),
@@ -317,6 +343,9 @@ def build_site():
             "quizPrompt": rich["quiz_prompt"],
             "quizHint": rich["quiz_hint"],
             "seeAlso": [k for k in see_also_map.get(key, []) if k in classification_data],
+            "image": img_rel,
+            "audio": aud_rel,
+            "audioDuration": aud_dur,
         })
 
     # Write emotions-data.js (works on GitHub Pages AND file://)
@@ -325,42 +354,37 @@ def build_site():
         f.write("window.EMOTIONS_DATA = ")
         json.dump(emotions_list, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
-    print(f"Generated {data_js_path} ({len(emotions_list)} emotions)")
+    img_count = sum(1 for e in emotions_list if e["image"])
+    aud_count = sum(1 for e in emotions_list if e["audio"])
+    print(f"Generated {data_js_path} ({len(emotions_list)} emotions | {img_count} portraits | {aud_count} audio guides)")
 
     by_key = {e["id"]: e for e in emotions_list}
     cultural_count = sum(1 for e in emotions_list if e["isCultural"])
 
-    carousel_defs = [
-        ("AMAE", "images/emotions/amae.jpg"),
-        ("WONDER", "images/emotions/wonder.jpg"),
-        ("EUPHORIA", "images/emotions/euphoria.jpg"),
-        ("MELANCHOLY", "images/emotions/melancholy.jpg"),
-        ("RAGE", "images/emotions/rage.jpg"),
-        ("CURIOSITY", "images/emotions/curiosity.jpg"),
-    ]
+    # Auto-build virtualized carousel from ALL emotions that have a 3D portrait (AMAE first!)
+    featured_order = ["AMAE", "WONDER", "EUPHORIA", "MELANCHOLY", "RAGE", "CURIOSITY"]
+    with_img_ids = [k for k in featured_order if k in by_key and by_key[k]["image"]]
+    for e in emotions_list:
+        if e["image"] and e["id"] not in with_img_ids:
+            with_img_ids.append(e["id"])
+
     carousel_slides_data = []
-    carousel_imgs_html = ""
-    carousel_dots_html = ""
-    for c_idx, (c_id, c_img) in enumerate(carousel_defs):
+    for c_id in with_img_ids:
         ce = by_key[c_id]
         c_summary = ce["summary"]
         if len(c_summary) > 125:
             c_summary = c_summary[:122].rsplit(" ", 1)[0] + "…"
         carousel_slides_data.append({
             "id": c_id,
-            "img": c_img,
+            "img": ce["image"],
             "title": ce["title"],
             "origin": ce["origin"],
             "valence": ce["valence"],
             "summary": c_summary,
         })
-        active_cls = " active" if c_idx == 0 else ""
-        carousel_imgs_html += f'''
-                                <img src="{c_img}" alt="{escape_html(ce['title'])} — 3D портрет емоції" class="carousel-slide{active_cls}" data-index="{c_idx}" loading="{'eager' if c_idx == 0 else 'lazy'}">'''
-        carousel_dots_html += f'''
-                                <button type="button" class="carousel-dot{active_cls}" aria-label="Показати: {escape_html(ce['title'])}" onclick="goToCarouselSlide({c_idx})"></button>'''
     carousel_slides_json = json.dumps(carousel_slides_data, ensure_ascii=False)
     first_slide = carousel_slides_data[0]
+    total_slides_str = f"{len(carousel_slides_data):02d}"
 
     # Pre-render encyclopedia sections for fast initial paint & SEO
     sections_html = ""
@@ -394,11 +418,20 @@ def build_site():
                 teaser = e["summary"]
                 if len(teaser) > 105:
                     teaser = teaser[:102].rsplit(" ", 1)[0] + "…"
+                thumb_html = (
+                    f'<img class="card-thumb" src="{e["image"]}" alt="" loading="lazy">'
+                    if e["image"]
+                    else ""
+                )
+                audio_icon = '<span class="card-audio-dot" title="Є аудіогід" aria-hidden="true">♪</span>' if e["audio"] else ""
                 sections_html += f'''
                     <button type="button" class="emotion-card {val_code}" data-id="{escape_html(e['id'])}" data-valence="{val_code}" data-cultural="{cult_attr}" onclick="openEmotionById('{safe_id}')">
                         <div class="card-top">
-                            <span class="quest-title">{escape_html(e['title'])}</span>
-                            <span class="card-badge-done" title="Досліджено" aria-hidden="true">✓</span>
+                            <div class="card-head-left">
+                                {thumb_html}
+                                <span class="quest-title">{escape_html(e['title'])}</span>
+                            </div>
+                            <span class="card-badges-right">{audio_icon}<span class="card-badge-done" title="Досліджено" aria-hidden="true">✓</span></span>
                         </div>
                         <p class="card-teaser">{escape_html(teaser)}</p>
                         <div class="quest-desc">
@@ -443,7 +476,9 @@ def build_site():
             --border: #141414;
             --shadow: #141414;
             --surface: #ffffff;
+            --surface-rgb: 255, 255, 255;
             --surface-alt: #f4f3ef;
+            --surface-alt-rgb: 244, 243, 239;
             --header-bg: rgba(255, 255, 255, 0.96);
             --teal: #1F665A;
             --teal-fg: #ffffff;
@@ -945,39 +980,83 @@ def build_site():
             white-space: nowrap;
         }}
 
-        .carousel-dots {{
+        .carousel-shuffle-btn {{
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--surface-alt);
+            color: var(--ink);
+            border: 1.5px solid var(--border);
+            border-radius: 999px;
+            padding: 0.18rem 0.62rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.14s, color 0.14s;
+        }}
+
+        .carousel-shuffle-btn:hover {{
+            background: var(--olive);
+            color: var(--olive-fg);
+        }}
+
+        .carousel-progress-track {{
+            width: 100%;
+            height: 4px;
+            background: var(--surface-alt);
+            overflow: hidden;
+        }}
+
+        .carousel-progress-bar {{
+            height: 100%;
+            width: 0%;
+            background: var(--teal);
+            transition: width 0.28s ease;
+        }}
+
+        /* Catalog Card Thumbnails & Audio Cue */
+        .card-head-left {{
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }}
+
+        .card-thumb {{
+            width: 2.85rem;
+            height: 2.85rem;
+            border-radius: 0.7rem;
+            object-fit: cover;
+            border: 1.5px solid var(--border);
+            flex-shrink: 0;
+            background: var(--stone-soft);
+        }}
+
+        .card-badges-right {{
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
             flex-shrink: 0;
         }}
 
-        .carousel-dot {{
-            width: 0.58rem;
-            height: 0.58rem;
-            border-radius: 999px;
-            border: 1.5px solid var(--border);
-            background: var(--stone-soft);
-            cursor: pointer;
-            padding: 0;
-            transition: width 0.25s ease, background 0.2s ease;
+        .card-audio-dot {{
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--muted);
+            opacity: 0.7;
         }}
 
-        .carousel-dot.active {{
-            width: 1.6rem;
-            background: var(--teal);
-        }}
-
-        .modal-title-row {{
+        /* Game Portrait Preview */
+        .game-portrait-row {{
             display: flex;
             align-items: center;
-            gap: 0.9rem;
+            gap: 1rem;
         }}
 
-        .modal-avatar {{
+        .game-portrait-img {{
             display: none;
-            width: 4.1rem;
-            height: 4.1rem;
+            width: 5rem;
+            height: 5rem;
             border-radius: 1rem;
             object-fit: cover;
             border: 2px solid var(--border);
@@ -985,8 +1064,94 @@ def build_site():
             flex-shrink: 0;
         }}
 
-        .modal-avatar.visible {{
+        .game-portrait-img.visible {{
             display: block;
+        }}
+
+        /* Tactile Audio Guide Player inside Modal */
+        .audio-player {{
+            display: none;
+            align-items: center;
+            gap: 0.65rem;
+            background: var(--surface-alt);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.42rem 0.75rem 0.42rem 0.45rem;
+            box-shadow: 0 3px 0 var(--shadow);
+        }}
+
+        .audio-player.visible {{
+            display: flex;
+        }}
+
+        .modal-box.has-bg-art .audio-player {{
+            background: rgba(16, 16, 16, 0.56);
+            border-color: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #ffffff;
+        }}
+
+        .audio-play-btn {{
+            font-family: var(--font-body);
+            font-size: 0.82rem;
+            font-weight: 800;
+            background: var(--teal);
+            color: var(--teal-fg);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.36rem 0.9rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.14s, color 0.14s, transform 0.1s;
+        }}
+
+        .audio-play-btn:hover {{
+            background: var(--terracotta);
+            color: var(--terracotta-fg);
+        }}
+
+        .audio-play-btn:active {{
+            transform: translateY(1px);
+        }}
+
+        .audio-seek {{
+            flex: 1;
+            min-width: 4rem;
+            accent-color: var(--teal);
+            cursor: pointer;
+            height: 6px;
+        }}
+
+        .modal-box.has-bg-art .audio-seek {{
+            accent-color: var(--olive);
+        }}
+
+        .audio-time {{
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0.9;
+        }}
+
+        .audio-speed-btn {{
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--surface);
+            color: var(--ink);
+            border: 1.5px solid var(--border);
+            border-radius: 999px;
+            padding: 0.2rem 0.5rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }}
+
+        .audio-speed-btn:hover {{
+            background: var(--olive);
+            color: var(--olive-fg);
         }}
 
         .tactile-btn {{
@@ -1991,6 +2156,44 @@ def build_site():
             transition: transform 0.2s ease;
             max-height: 90vh;
             overflow: hidden;
+            position: relative;
+        }}
+
+        .modal-bg-art {{
+            display: none;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 28%;
+            z-index: 0;
+            pointer-events: none;
+            transition: transform 0.35s ease;
+        }}
+
+        .modal-box.has-bg-art .modal-bg-art {{
+            display: block;
+        }}
+
+        /* Subtle continuous scrim across full card so photo stays sharp & visible everywhere */
+        .modal-box.has-bg-art::after {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(
+                to bottom,
+                rgba(14, 14, 14, 0.14) 0%,
+                rgba(14, 14, 14, 0.38) 38%,
+                rgba(14, 14, 14, 0.62) 100%
+            );
+            transition: opacity 0.25s ease;
+        }}
+
+        .modal-box.peek-art::after {{
+            opacity: 0;
         }}
 
         .modal-overlay.active .modal-box {{
@@ -1998,6 +2201,8 @@ def build_site():
         }}
 
         .modal-header-band {{
+            position: relative;
+            z-index: 2;
             padding: 1.4rem 1.75rem 1.35rem;
             border-bottom: 2px solid var(--ink);
             background: var(--teal);
@@ -2005,6 +2210,7 @@ def build_site():
             display: flex;
             flex-direction: column;
             gap: 0.75rem;
+            transition: background 0.25s ease;
         }}
 
         .modal-header-band[data-valence="pos"] {{
@@ -2022,11 +2228,67 @@ def build_site():
             color: var(--terracotta-fg);
         }}
 
+        /* Full-bleed portrait mode inside dossier card */
+        .modal-box.has-bg-art .modal-header-band {{
+            min-height: 11.5rem;
+            padding-bottom: 0.9rem;
+            justify-content: space-between;
+            border-bottom: 0;
+            background: transparent;
+            color: #ffffff;
+        }}
+
+        .modal-box.has-bg-art .modal-header-band h2 {{
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+        }}
+
+        .modal-header-bottom {{
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            transition: opacity 0.22s ease;
+        }}
+
         .modal-top-bar {{
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
+            gap: 0.55rem;
+        }}
+
+        .modal-top-right {{
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }}
+
+        .modal-peek-btn {{
+            display: none;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(var(--surface-rgb), 0.92);
+            color: var(--ink);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.34rem 0.8rem;
+            box-shadow: 0 3px 0 var(--shadow);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, transform 0.12s;
+        }}
+
+        .modal-box.has-bg-art .modal-peek-btn {{
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }}
+
+        .modal-peek-btn:hover,
+        .modal-box.peek-art .modal-peek-btn {{
+            background: var(--olive);
+            color: var(--olive-fg);
         }}
 
         .modal-back-btn {{
@@ -2050,7 +2312,6 @@ def build_site():
         }}
 
         .modal-close {{
-            margin-left: auto;
             background: var(--surface);
             color: var(--ink);
             border: 2px solid var(--border);
@@ -2098,11 +2359,75 @@ def build_site():
         }}
 
         .modal-content-wrap {{
+            position: relative;
+            z-index: 2;
             padding: 1.5rem 1.75rem 1.85rem;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 1.25rem;
+            transition: opacity 0.25s ease;
+        }}
+
+        .modal-box.has-bg-art .modal-content-wrap {{
+            background: transparent;
+            padding-top: 0.65rem;
+            color: #ffffff;
+        }}
+
+        .modal-box.has-bg-art .dossier-label {{
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+        }}
+
+        .modal-box.has-bg-art .dossier-summary {{
+            color: #ffffff;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+        }}
+
+        .modal-box.has-bg-art .dossier-history-card {{
+            background: rgba(16, 16, 16, 0.36);
+            border-color: rgba(255, 255, 255, 0.32);
+            border-left-color: var(--olive);
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }}
+
+        .modal-box.has-bg-art .dossier-manifest {{
+            background: rgba(16, 16, 16, 0.34);
+            border-color: rgba(255, 255, 255, 0.42);
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }}
+
+        .modal-box.has-bg-art .see-also-chip {{
+            background: rgba(255, 255, 255, 0.9);
+            color: #141414;
+            border-color: #141414;
+        }}
+
+        .modal-box.has-bg-art .see-also-chip:hover {{
+            background: var(--olive);
+            color: var(--olive-fg);
+        }}
+
+        .modal-box.peek-art .modal-content-wrap,
+        .modal-box.peek-art .modal-header-bottom {{
+            opacity: 0;
+            pointer-events: none;
+        }}
+
+        .modal-box.peek-art .modal-header-band {{
+            background: transparent;
+            border-bottom-color: transparent;
+        }}
+
+        .modal-box.peek-art .modal-bg-art {{
+            transform: scale(1.02);
         }}
 
         .dossier-block {{
@@ -2515,12 +2840,17 @@ def build_site():
                     <div class="hero-carousel" id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="Галерея облич емоцій">
                         <div class="carousel-stage" id="carouselStage" onclick="openActiveCarouselEmotion()" title="Натисни, щоб відкрити досьє цієї емоції">
                             <div class="carousel-overlay-top">
-                                <span class="carousel-counter" id="carouselCounter">01 / 06</span>
+                                <span class="carousel-counter" id="carouselCounter">01 / {total_slides_str}</span>
                                 <div class="carousel-arrows">
                                     <button type="button" class="carousel-arrow" aria-label="Попередня емоція" onclick="event.stopPropagation(); stepCarousel(-1);">←</button>
                                     <button type="button" class="carousel-arrow" aria-label="Наступна емоція" onclick="event.stopPropagation(); stepCarousel(1);">→</button>
                                 </div>
-                            </div>{carousel_imgs_html}
+                            </div>
+                            <img id="carouselImgA" src="{first_slide['img']}" alt="{escape_html(first_slide['title'])} — 3D портрет емоції" class="carousel-slide active">
+                            <img id="carouselImgB" src="" alt="" class="carousel-slide">
+                        </div>
+                        <div class="carousel-progress-track" aria-hidden="true">
+                            <div class="carousel-progress-bar" id="carouselProgressBar"></div>
                         </div>
                         <div class="carousel-footer">
                             <div class="carousel-title-row">
@@ -2530,8 +2860,7 @@ def build_site():
                             <p class="carousel-caption" id="carouselCaption">{escape_html(first_slide['summary'])}</p>
                             <div class="carousel-bottom-row">
                                 <span class="carousel-origin" id="carouselOrigin">{escape_html(first_slide['origin'])}</span>
-                                <div class="carousel-dots" id="carouselDots">{carousel_dots_html}
-                                </div>
+                                <button type="button" class="carousel-shuffle-btn" onclick="shuffleCarousel()" title="Показати випадковий портрет">Перемішати ↻</button>
                             </div>
                         </div>
                     </div>
@@ -2615,7 +2944,10 @@ def build_site():
                                 <span class="stamp" id="feedbackStamp">ТОЧНО В ЦІЛЬ!</span>
                                 <span class="modal-pill" id="feedbackOriginPill"></span>
                             </div>
-                            <p class="feedback-story" id="feedbackStory"></p>
+                            <div class="game-portrait-row">
+                                <img id="feedbackPortrait" class="game-portrait-img" alt="">
+                                <p class="feedback-story" id="feedbackStory"></p>
+                            </div>
                             <div class="feedback-actions">
                                 <button type="button" class="tactile-btn dark" id="nextQuestionBtn" onclick="nextQuizQuestion()">Наступне питання →</button>
                                 <button type="button" class="tactile-btn secondary" id="openSolvedDossierBtn">Відкрити повне досьє</button>
@@ -2687,7 +3019,10 @@ def build_site():
 
                     <div class="ticket" id="compassResultTicket">
                         <span class="ticket-eyebrow" id="compassEyebrow">ТВОЯ ЕМОЦІЙНА ПОГОДА ЗАРАЗ</span>
-                        <div class="ticket-rank" id="compassTitle">—</div>
+                        <div class="game-portrait-row">
+                            <img id="compassPortrait" class="game-portrait-img" alt="">
+                            <div class="ticket-rank" id="compassTitle">—</div>
+                        </div>
                         <div class="modal-meta-pills">
                             <span class="modal-pill" id="compassOrigin">—</span>
                             <span class="modal-pill" id="compassValence">—</span>
@@ -2834,23 +3169,33 @@ def build_site():
 
     <!-- MODAL DOSSIER -->
     <div class="modal-overlay" id="emotionModal" onclick="closeModal()">
-        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="event.stopPropagation()">
+        <div class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="event.stopPropagation()">
+            <img id="modalBgArt" class="modal-bg-art" alt="">
             <div class="modal-header-band" id="modalHeaderBand">
                 <div class="modal-top-bar">
                     <button type="button" class="modal-back-btn" id="modalBackBtn" onclick="modalGoBack()">← Назад</button>
-                    <button type="button" class="modal-close" aria-label="Закрити" onclick="closeModal()">×</button>
+                    <div class="modal-top-right">
+                        <button type="button" class="modal-peek-btn" id="modalPeekBtn" onclick="toggleModalPeek()" title="Показати або сховати текст поверх портрета">👁 Портрет</button>
+                        <button type="button" class="modal-close" aria-label="Закрити" onclick="closeModal()">×</button>
+                    </div>
                 </div>
-                <div class="modal-title-row">
-                    <img id="modalAvatar" class="modal-avatar" alt="">
+                <div class="modal-header-bottom">
                     <h2 id="modalTitle">Назва Емоції</h2>
-                </div>
-                <div class="modal-meta-pills">
-                    <span class="modal-pill" id="modalOriginPill">Походження</span>
-                    <span class="modal-pill" id="modalValencePill">Валентність</span>
-                    <span class="modal-pill" id="modalLevelPill">Рівень</span>
+                    <div class="modal-meta-pills">
+                        <span class="modal-pill" id="modalOriginPill">Походження</span>
+                        <span class="modal-pill" id="modalValencePill">Валентність</span>
+                        <span class="modal-pill" id="modalLevelPill">Рівень</span>
+                    </div>
                 </div>
             </div>
             <div class="modal-content-wrap">
+                <div class="audio-player" id="modalAudioPlayer" role="region" aria-label="Аудіогід емоції">
+                    <button type="button" class="audio-play-btn" id="audioPlayBtn" onclick="toggleModalAudio()">▶ Прослухати</button>
+                    <input type="range" id="audioSeek" class="audio-seek" min="0" max="100" value="0" aria-label="Перемотка аудіо" oninput="seekModalAudio(this.value)">
+                    <span class="audio-time" id="audioTime">0:00 / 0:00</span>
+                    <button type="button" class="audio-speed-btn" id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Швидкість відтворення">1×</button>
+                    <audio id="dossierAudio" preload="none"></audio>
+                </div>
                 <div class="dossier-block">
                     <span class="dossier-label">Що це за почуття</span>
                     <p class="dossier-summary" id="modalSummary"></p>
@@ -2988,6 +3333,7 @@ def build_site():
             const darkSurface = isDark ? mixColors(bgPage, '#ffffff', 0.06) : '#ffffff';
             const darkSurfaceAlt = isDark ? mixColors(bgPage, '#ffffff', 0.11) : '#f4f3ef';
             const [sr, sg, sb] = hexToRgb(darkSurface);
+            const [sar, sag, sab] = hexToRgb(darkSurfaceAlt);
 
             root.colorScheme = isDark ? 'dark' : 'light';
             root.setProperty('--ink', isDark ? '#F2EFED' : '#141414');
@@ -2995,7 +3341,9 @@ def build_site():
             root.setProperty('--border', isDark ? c2 : '#141414');
             root.setProperty('--shadow', isDark ? '#0a0909' : '#141414');
             root.setProperty('--surface', darkSurface);
+            root.setProperty('--surface-rgb', `${{sr}}, ${{sg}}, ${{sb}}`);
             root.setProperty('--surface-alt', darkSurfaceAlt);
+            root.setProperty('--surface-alt-rgb', `${{sar}}, ${{sag}}, ${{sab}}`);
             root.setProperty('--header-bg', isDark ? `rgba(${{sr}}, ${{sg}}, ${{sb}}, 0.94)` : 'rgba(255, 255, 255, 0.96)');
 
             root.setProperty('--teal', c1);
@@ -3142,16 +3490,23 @@ def build_site():
             markDiscovered(id);
 
             document.getElementById('modalTitle').textContent = emo.title;
-            const modalAvatar = document.getElementById('modalAvatar');
-            const avatarSrc = CAROUSEL_IMAGE_MAP[emo.id];
-            if (avatarSrc) {{
-                modalAvatar.src = avatarSrc;
-                modalAvatar.alt = `${{emo.title}} — 3D портрет`;
-                modalAvatar.classList.add('visible');
+            const modalBox = document.getElementById('modalBox');
+            const modalBgArt = document.getElementById('modalBgArt');
+            const peekBtn = document.getElementById('modalPeekBtn');
+            modalBox.classList.remove('peek-art');
+            if (peekBtn) peekBtn.textContent = '👁 Портрет';
+
+            const artSrc = emo.image || CAROUSEL_IMAGE_MAP[emo.id];
+            if (artSrc) {{
+                modalBgArt.src = artSrc;
+                modalBgArt.alt = `${{emo.title}} — 3D портрет`;
+                modalBox.classList.add('has-bg-art');
             }} else {{
-                modalAvatar.classList.remove('visible');
-                modalAvatar.removeAttribute('src');
+                modalBox.classList.remove('has-bg-art');
+                modalBgArt.removeAttribute('src');
             }}
+
+            setupModalAudio(emo);
             document.getElementById('modalOriginPill').textContent = emo.origin;
             document.getElementById('modalValencePill').textContent = emo.valenceLabel;
             document.getElementById('modalLevelPill').textContent = emo.levelTitle;
@@ -3204,12 +3559,111 @@ def build_site():
             openEmotionById(prevId, false);
         }}
 
+        function toggleModalPeek() {{
+            const modalBox = document.getElementById('modalBox');
+            const peekBtn = document.getElementById('modalPeekBtn');
+            const isPeeking = modalBox.classList.toggle('peek-art');
+            if (peekBtn) peekBtn.textContent = isPeeking ? '✕ Текст' : '👁 Портрет';
+        }}
+
         function closeModal() {{
+            stopModalAudio();
             document.getElementById('emotionModal').classList.remove('active');
+            document.getElementById('modalBox').classList.remove('peek-art');
             document.body.style.overflow = '';
             currentModalId = null;
             modalHistoryStack = [];
         }}
+
+        /* ================= MANUAL-START AUDIO GUIDE PLAYER ================= */
+        const AUDIO_SPEEDS = [1, 1.25, 1.5];
+        let audioSpeedIdx = 0;
+        let currentAudioSrc = null;
+
+        function fmtAudioTime(sec) {{
+            if (!Number.isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${{m}}:${{String(s).padStart(2, '0')}}`;
+        }}
+
+        function stopModalAudio() {{
+            const audio = document.getElementById('dossierAudio');
+            if (!audio) return;
+            audio.pause();
+            audio.currentTime = 0;
+            const btn = document.getElementById('audioPlayBtn');
+            if (btn) btn.textContent = '▶ Прослухати';
+            const seek = document.getElementById('audioSeek');
+            if (seek) seek.value = 0;
+        }}
+
+        function setupModalAudio(emo) {{
+            stopModalAudio();
+            const wrap = document.getElementById('modalAudioPlayer');
+            const audio = document.getElementById('dossierAudio');
+            const timeEl = document.getElementById('audioTime');
+            if (emo && emo.audio) {{
+                currentAudioSrc = emo.audio;
+                audio.removeAttribute('src');
+                audio.load();
+                const dur = emo.audioDuration ? fmtAudioTime(emo.audioDuration) : '0:30';
+                timeEl.textContent = `0:00 / ${{dur}}`;
+                wrap.classList.add('visible');
+            }} else {{
+                currentAudioSrc = null;
+                wrap.classList.remove('visible');
+            }}
+        }}
+
+        function toggleModalAudio() {{
+            const audio = document.getElementById('dossierAudio');
+            const btn = document.getElementById('audioPlayBtn');
+            if (!audio || !currentAudioSrc) return;
+
+            if (audio.paused) {{
+                if (!audio.getAttribute('src')) {{
+                    audio.src = currentAudioSrc;
+                    audio.playbackRate = AUDIO_SPEEDS[audioSpeedIdx];
+                }}
+                audio.play().then(() => {{
+                    btn.textContent = '⏸ Пауза';
+                }}).catch(() => {{}});
+            }} else {{
+                audio.pause();
+                btn.textContent = '▶ Прослухати';
+            }}
+        }}
+
+        function seekModalAudio(pct) {{
+            const audio = document.getElementById('dossierAudio');
+            if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+            audio.currentTime = (Number(pct) / 100) * audio.duration;
+        }}
+
+        function cycleAudioSpeed() {{
+            audioSpeedIdx = (audioSpeedIdx + 1) % AUDIO_SPEEDS.length;
+            const rate = AUDIO_SPEEDS[audioSpeedIdx];
+            const audio = document.getElementById('dossierAudio');
+            if (audio) audio.playbackRate = rate;
+            document.getElementById('audioSpeedBtn').textContent = `${{rate}}×`;
+        }}
+
+        (function bindAudioEvents() {{
+            const audio = document.getElementById('dossierAudio');
+            if (!audio) return;
+            audio.addEventListener('timeupdate', () => {{
+                const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+                const seek = document.getElementById('audioSeek');
+                if (dur > 0) seek.value = Math.round((audio.currentTime / dur) * 100);
+                document.getElementById('audioTime').textContent = `${{fmtAudioTime(audio.currentTime)}} / ${{fmtAudioTime(dur)}}`;
+            }});
+            audio.addEventListener('ended', () => {{
+                document.getElementById('audioPlayBtn').textContent = '▶ Слухати ще';
+                document.getElementById('audioSeek').value = 0;
+                audio.currentTime = 0;
+            }});
+        }})();
 
         document.addEventListener('keydown', (e) => {{
             if (e.key === 'Escape') closeModal();
@@ -3460,6 +3914,15 @@ def build_site():
 
             document.getElementById('feedbackOriginPill').textContent = q.target.origin;
             document.getElementById('feedbackStory').textContent = `${{q.target.summary}} ${{q.target.history}}`;
+            const fbImg = document.getElementById('feedbackPortrait');
+            if (q.target.image) {{
+                fbImg.src = q.target.image;
+                fbImg.alt = q.target.title;
+                fbImg.classList.add('visible');
+            }} else {{
+                fbImg.classList.remove('visible');
+                fbImg.removeAttribute('src');
+            }}
 
             document.getElementById('openSolvedDossierBtn').onclick = () => openEmotionById(q.target.id);
             const isLast = quizState.index >= quizState.questions.length - 1;
@@ -3545,6 +4008,15 @@ def build_site():
             if (!emo) return;
 
             document.getElementById('compassTitle').textContent = emo.title;
+            const cImg = document.getElementById('compassPortrait');
+            if (emo.image) {{
+                cImg.src = emo.image;
+                cImg.alt = emo.title;
+                cImg.classList.add('visible');
+            }} else {{
+                cImg.classList.remove('visible');
+                cImg.removeAttribute('src');
+            }}
             document.getElementById('compassOrigin').textContent = emo.origin;
             document.getElementById('compassValence').textContent = emo.valenceLabel;
             document.getElementById('compassSummary').textContent = emo.summary;
@@ -3564,38 +4036,72 @@ def build_site():
             }});
         }}
 
-        /* ================= HERO 3D FACE CAROUSEL ================= */
+        /* ================= VIRTUALIZED HERO 3D FACE CAROUSEL ================= */
         const CAROUSEL_SLIDES = {carousel_slides_json};
         const CAROUSEL_IMAGE_MAP = Object.fromEntries(CAROUSEL_SLIDES.map(s => [s.id, s.img]));
         let carouselIndex = 0;
+        let carouselBufferIsA = true;
         let carouselTimer = null;
         let carouselPaused = false;
         let touchStartX = null;
 
-        function renderCarousel() {{
+        function renderCarousel(instant = false) {{
             const slide = CAROUSEL_SLIDES[carouselIndex];
             if (!slide) return;
-            document.querySelectorAll('#carouselStage .carousel-slide').forEach((img, i) => {{
-                img.classList.toggle('active', i === carouselIndex);
-            }});
-            document.querySelectorAll('#carouselDots .carousel-dot').forEach((dot, i) => {{
-                dot.classList.toggle('active', i === carouselIndex);
-            }});
+
+            const imgA = document.getElementById('carouselImgA');
+            const imgB = document.getElementById('carouselImgB');
+            if (instant) {{
+                imgA.src = slide.img;
+                imgA.alt = `${{slide.title}} — 3D портрет емоції`;
+                imgA.classList.add('active');
+                imgB.classList.remove('active');
+                carouselBufferIsA = true;
+            }} else {{
+                const nextImg = carouselBufferIsA ? imgB : imgA;
+                const prevImg = carouselBufferIsA ? imgA : imgB;
+                nextImg.src = slide.img;
+                nextImg.alt = `${{slide.title}} — 3D портрет емоції`;
+                nextImg.classList.add('active');
+                prevImg.classList.remove('active');
+                carouselBufferIsA = !carouselBufferIsA;
+            }}
+
+            // Preload next portrait smoothly
+            const upcoming = CAROUSEL_SLIDES[(carouselIndex + 1) % CAROUSEL_SLIDES.length];
+            if (upcoming) {{
+                const pre = new Image();
+                pre.src = upcoming.img;
+            }}
+
+            const total = CAROUSEL_SLIDES.length;
+            const pad = total >= 100 ? 3 : 2;
             document.getElementById('carouselCounter').textContent =
-                `${{String(carouselIndex + 1).padStart(2, '0')}} / ${{String(CAROUSEL_SLIDES.length).padStart(2, '0')}}`;
+                `${{String(carouselIndex + 1).padStart(pad, '0')}} / ${{String(total).padStart(pad, '0')}}`;
             document.getElementById('carouselTitle').textContent = slide.title;
             document.getElementById('carouselCaption').textContent = slide.summary;
             document.getElementById('carouselOrigin').textContent = slide.origin;
+            const bar = document.getElementById('carouselProgressBar');
+            if (bar) bar.style.width = `${{Math.round(((carouselIndex + 1) / total) * 100)}}%`;
         }}
 
         function goToCarouselSlide(idx) {{
             carouselIndex = ((idx % CAROUSEL_SLIDES.length) + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
-            renderCarousel();
+            renderCarousel(false);
             restartCarouselTimer();
         }}
 
         function stepCarousel(delta) {{
             goToCarouselSlide(carouselIndex + delta);
+        }}
+
+        function shuffleCarousel() {{
+            if (CAROUSEL_SLIDES.length < 2) return;
+            let next = carouselIndex;
+            while (next === carouselIndex) {{
+                next = Math.floor(Math.random() * CAROUSEL_SLIDES.length);
+            }}
+            goToCarouselSlide(next);
         }}
 
         function openActiveCarouselEmotion() {{
@@ -3610,7 +4116,7 @@ def build_site():
             carouselTimer = setInterval(() => {{
                 if (!carouselPaused && !currentModalId) {{
                     carouselIndex = (carouselIndex + 1) % CAROUSEL_SLIDES.length;
-                    renderCarousel();
+                    renderCarousel(false);
                 }}
             }}, 4200);
         }}
@@ -3645,7 +4151,7 @@ def build_site():
         // Initial hydration
         syncDiscoveredUI();
         updateCompass(true);
-        renderCarousel();
+        renderCarousel(true);
         restartCarouselTimer();
     </script>
 </body>
