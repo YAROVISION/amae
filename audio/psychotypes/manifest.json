@@ -1,0 +1,30 @@
+{
+  "anxious": {
+    "duration": 29.7,
+    "file": "audio/psychotypes/anxious.mp3"
+  },
+  "emotive": {
+    "duration": 29.2,
+    "file": "audio/psychotypes/emotive.mp3"
+  },
+  "epileptoid": {
+    "duration": 28.9,
+    "file": "audio/psychotypes/epileptoid.mp3"
+  },
+  "hyperthymic": {
+    "duration": 29.9,
+    "file": "audio/psychotypes/hyperthymic.mp3"
+  },
+  "hysteroid": {
+    "duration": 31.2,
+    "file": "audio/psychotypes/hysteroid.mp3"
+  },
+  "paranoid": {
+    "duration": 27.7,
+    "file": "audio/psychotypes/paranoid.mp3"
+  },
+  "schizoid": {
+    "duration": 29.1,
+    "file": "audio/psychotypes/schizoid.mp3"
+  }
+}

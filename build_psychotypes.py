@@ -10,6 +10,8 @@ from build_html_ukr import classification_data
 
 PSYCHOTYPES_JSON = os.path.join(BASE_DIR, "psychotypes_content_uk.json")
 OUT_HTML = os.path.join(BASE_DIR, "psychotypes.html")
+IMAGES_DIR = os.path.join(BASE_DIR, "images", "psychotypes")
+AUDIO_MANIFEST = os.path.join(BASE_DIR, "audio", "psychotypes", "manifest.json")
 
 VALENCE_CODES = {
     "Позитивні": "pos",
@@ -35,8 +37,25 @@ def build_psychotypes_page():
     radicals = data["radicals"]
     pair_notes = data["pairNotes"]
 
-    # Enrich linked emotions with Ukrainian title & valence code from classification_data
+    audio_manifest = {}
+    if os.path.exists(AUDIO_MANIFEST):
+        with open(AUDIO_MANIFEST, encoding="utf-8") as af:
+            audio_manifest = json.load(af)
+
+    # Enrich linked emotions + auto-detected portrait & audio guide
     for r in radicals:
+        rid = r["id"]
+        img_file = os.path.join(IMAGES_DIR, f"{rid}.webp")
+        r["image"] = f"images/psychotypes/{rid}.webp" if os.path.exists(img_file) else None
+
+        aud_info = audio_manifest.get(rid)
+        if aud_info and os.path.exists(os.path.join(BASE_DIR, aud_info["file"])):
+            r["audio"] = aud_info["file"]
+            r["audioDuration"] = aud_info.get("duration")
+        else:
+            r["audio"] = None
+            r["audioDuration"] = None
+
         enriched = []
         for emo_id in r["emotions"]:
             if emo_id in classification_data:
@@ -65,17 +84,26 @@ def build_psychotypes_page():
                     </button>'''
 
         strengths_preview = " · ".join(r["tableSummary"]["driver"].split(", ")[:2])
+        thumb_html = (
+            f'<img src="{r["image"]}" alt="{escape_html(r["title"])}" class="radical-thumb" loading="lazy">'
+            if r.get("image")
+            else ""
+        )
+        audio_cue = ' · 🎧' if r.get("audio") else ''
         cards_html += f'''
                 <button type="button" class="radical-card" data-id="{rid}" data-accent="{acc}" onclick="openRadical('{rid}')">
                     <div class="radical-card-top">
                         <span class="radical-num-badge" style="background: var(--{acc}); color: var(--{acc}-fg);">{num_str}</span>
                         <span class="radical-keyword">{escape_html(r['keyword'])}</span>
                     </div>
-                    <h3 class="radical-title">{escape_html(r['title'])}</h3>
+                    <div class="radical-card-head">
+                        {thumb_html}
+                        <h3 class="radical-title">{escape_html(r['title'])}</h3>
+                    </div>
                     <p class="radical-teaser">{escape_html(r['teaser'])}</p>
                     <div class="radical-card-foot">
                         <span class="radical-driver">{escape_html(strengths_preview)}</span>
-                        <span class="radical-open-cue">Досьє →</span>
+                        <span class="radical-open-cue">Досьє{audio_cue} →</span>
                     </div>
                 </button>'''
 
@@ -525,6 +553,24 @@ def build_psychotypes_page():
             text-align: right;
         }}
 
+        .radical-card-head {{
+            display: flex;
+            align-items: center;
+            gap: 0.78rem;
+        }}
+
+        .radical-thumb {{
+            width: 3.65rem;
+            height: 3.65rem;
+            border-radius: 0.9rem;
+            object-fit: cover;
+            object-position: center 20%;
+            border: 2px solid var(--border);
+            box-shadow: 0 3px 0 var(--shadow);
+            flex-shrink: 0;
+            background: var(--stone-soft);
+        }}
+
         .radical-title {{
             font-size: 1.12rem;
             font-weight: 800;
@@ -903,6 +949,7 @@ def build_psychotypes_page():
         }}
 
         .modal-box {{
+            position: relative;
             background: var(--surface);
             color: var(--ink);
             border: 3px solid var(--border);
@@ -918,11 +965,49 @@ def build_psychotypes_page():
             overflow: hidden;
         }}
 
+        .modal-bg-art {{
+            display: none;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 24%;
+            z-index: 0;
+            pointer-events: none;
+            transition: transform 0.35s ease;
+        }}
+
+        .modal-box.has-bg-art .modal-bg-art {{
+            display: block;
+        }}
+
+        .modal-box.has-bg-art::after {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(
+                to bottom,
+                rgba(14, 14, 14, 0.16) 0%,
+                rgba(14, 14, 14, 0.44) 36%,
+                rgba(14, 14, 14, 0.72) 100%
+            );
+            transition: opacity 0.25s ease;
+        }}
+
+        .modal-box.peek-art::after {{
+            opacity: 0;
+        }}
+
         .modal-overlay.active .modal-box {{
             transform: translateY(0) scale(1);
         }}
 
         .modal-header-band {{
+            position: relative;
+            z-index: 2;
             padding: 1.35rem 1.75rem 1.3rem;
             border-bottom: 2px solid var(--border);
             background: var(--teal);
@@ -930,6 +1015,28 @@ def build_psychotypes_page():
             display: flex;
             flex-direction: column;
             gap: 0.7rem;
+            transition: background 0.25s ease;
+        }}
+
+        .modal-box.has-bg-art .modal-header-band {{
+            min-height: 11.2rem;
+            padding-bottom: 0.9rem;
+            justify-content: space-between;
+            border-bottom: 0;
+            background: transparent !important;
+            color: #ffffff !important;
+        }}
+
+        .modal-box.has-bg-art .modal-header-band h2 {{
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.68);
+        }}
+
+        .modal-header-bottom {{
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            transition: opacity 0.22s ease;
         }}
 
         .modal-top-bar {{
@@ -937,6 +1044,135 @@ def build_psychotypes_page():
             align-items: center;
             justify-content: space-between;
             gap: 0.6rem;
+        }}
+
+        .modal-top-right {{
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }}
+
+        .modal-peek-btn {{
+            display: none;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(var(--surface-rgb), 0.92);
+            color: var(--ink);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.34rem 0.8rem;
+            box-shadow: 0 3px 0 var(--shadow);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, transform 0.12s;
+        }}
+
+        .modal-box.has-bg-art .modal-peek-btn {{
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }}
+
+        .modal-peek-btn:hover,
+        .modal-box.peek-art .modal-peek-btn {{
+            background: var(--olive);
+            color: var(--olive-fg);
+        }}
+
+        .modal-box.peek-art .modal-content-wrap,
+        .modal-box.peek-art .modal-header-bottom {{
+            opacity: 0;
+            pointer-events: none;
+        }}
+
+        .modal-box.peek-art .modal-bg-art {{
+            transform: scale(1.02);
+        }}
+
+        /* Tactile Audio Guide Player inside Modal */
+        .audio-player {{
+            display: none;
+            align-items: center;
+            gap: 0.65rem;
+            background: var(--surface-alt);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.42rem 0.75rem 0.42rem 0.45rem;
+            box-shadow: 0 3px 0 var(--shadow);
+        }}
+
+        .audio-player.visible {{
+            display: flex;
+        }}
+
+        .modal-box.has-bg-art .audio-player {{
+            background: rgba(16, 16, 16, 0.58);
+            border-color: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #ffffff;
+        }}
+
+        .audio-play-btn {{
+            font-family: var(--font-body);
+            font-size: 0.82rem;
+            font-weight: 800;
+            background: var(--teal);
+            color: var(--teal-fg);
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            padding: 0.36rem 0.9rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.14s, color 0.14s, transform 0.1s;
+        }}
+
+        .audio-play-btn:hover {{
+            background: var(--terracotta);
+            color: var(--terracotta-fg);
+        }}
+
+        .audio-play-btn:active {{
+            transform: translateY(1px);
+        }}
+
+        .audio-seek {{
+            flex: 1;
+            min-width: 4rem;
+            accent-color: var(--teal);
+            cursor: pointer;
+            height: 6px;
+        }}
+
+        .modal-box.has-bg-art .audio-seek {{
+            accent-color: var(--olive);
+        }}
+
+        .audio-time {{
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0.92;
+        }}
+
+        .audio-speed-btn {{
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--surface);
+            color: var(--ink);
+            border: 1.5px solid var(--border);
+            border-radius: 999px;
+            padding: 0.2rem 0.5rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }}
+
+        .audio-speed-btn:hover {{
+            background: var(--olive);
+            color: var(--olive-fg);
         }}
 
         .modal-nav-arrows {{
@@ -993,11 +1229,89 @@ def build_psychotypes_page():
         }}
 
         .modal-content-wrap {{
+            position: relative;
+            z-index: 2;
             padding: 1.5rem 1.75rem 1.85rem;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 1.25rem;
+            transition: opacity 0.25s ease;
+        }}
+
+        .modal-box.has-bg-art .modal-content-wrap {{
+            background: transparent;
+            padding-top: 0.7rem;
+            color: #ffffff;
+        }}
+
+        .modal-box.has-bg-art .dossier-label {{
+            color: rgba(255, 255, 255, 0.88);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.68);
+        }}
+
+        .modal-box.has-bg-art .dossier-summary {{
+            color: #ffffff;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+        }}
+
+        .modal-box.has-bg-art .dossier-neuro,
+        .modal-box.has-bg-art .dossier-col-box,
+        .modal-box.has-bg-art .comm-card {{
+            background: rgba(16, 16, 16, 0.54);
+            border-color: rgba(255, 255, 255, 0.34);
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }}
+
+        .modal-box.has-bg-art .dossier-neuro {{
+            border-left-color: var(--olive);
+        }}
+
+        .modal-box.has-bg-art .dossier-list {{
+            background: rgba(16, 16, 16, 0.48);
+            border: 1.5px solid rgba(255, 255, 255, 0.26);
+            border-radius: 0.95rem;
+            padding: 0.8rem 1rem;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }}
+
+        .modal-box.has-bg-art .dossier-col-box .dossier-list {{
+            background: transparent;
+            border: 0;
+            padding: 0;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }}
+
+        .modal-box.has-bg-art .dossier-list li::before {{
+            color: var(--olive);
+        }}
+
+        .modal-box.has-bg-art .dossier-col-box.risks li::before {{
+            color: #ff9c85;
+        }}
+
+        .modal-box.has-bg-art .comm-card.do {{
+            border-color: rgba(171, 165, 110, 0.7);
+        }}
+
+        .modal-box.has-bg-art .comm-card.dont {{
+            border-color: rgba(255, 156, 133, 0.65);
+        }}
+
+        .modal-box.has-bg-art .emo-link-chip {{
+            background: rgba(255, 255, 255, 0.92);
+            color: #141414;
+            border-color: #141414;
+        }}
+
+        .modal-box.has-bg-art .emo-link-chip:hover {{
+            background: var(--olive);
+            color: var(--olive-fg);
         }}
 
         .dossier-block {{
@@ -1549,22 +1863,35 @@ def build_psychotypes_page():
 
     <!-- MODAL RADICAL DOSSIER -->
     <div class="modal-overlay" id="radicalModal" onclick="closeModal()">
-        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="event.stopPropagation()">
+        <div class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="event.stopPropagation()">
+            <img id="modalBgArt" class="modal-bg-art" alt="">
             <div class="modal-header-band" id="modalHeaderBand">
                 <div class="modal-top-bar">
                     <div class="modal-nav-arrows">
                         <button type="button" class="modal-icon-btn" aria-label="Попередній психотип" onclick="stepModal(-1)">←</button>
                         <button type="button" class="modal-icon-btn" aria-label="Наступний психотип" onclick="stepModal(1)">→</button>
                     </div>
-                    <button type="button" class="modal-icon-btn" aria-label="Закрити" onclick="closeModal()">×</button>
+                    <div class="modal-top-right">
+                        <button type="button" class="modal-peek-btn" id="modalPeekBtn" onclick="toggleModalPeek()" title="Показати або сховати текст поверх портрета">👁 Портрет</button>
+                        <button type="button" class="modal-icon-btn" aria-label="Закрити" onclick="closeModal()">×</button>
+                    </div>
                 </div>
-                <h2 id="modalTitle">Назва радикала</h2>
-                <div class="modal-meta-pills">
-                    <span class="modal-pill" id="modalCodePill">РАДИКАЛ 01</span>
-                    <span class="modal-pill" id="modalKeywordPill">Ключова суть</span>
+                <div class="modal-header-bottom">
+                    <h2 id="modalTitle">Назва радикала</h2>
+                    <div class="modal-meta-pills">
+                        <span class="modal-pill" id="modalCodePill">РАДИКАЛ 01</span>
+                        <span class="modal-pill" id="modalKeywordPill">Ключова суть</span>
+                    </div>
                 </div>
             </div>
             <div class="modal-content-wrap" id="modalContentWrap">
+                <div class="audio-player" id="modalAudioPlayer" role="region" aria-label="Аудіогід психотипу">
+                    <button type="button" class="audio-play-btn" id="audioPlayBtn" onclick="toggleModalAudio()">▶ Прослухати</button>
+                    <input type="range" id="audioSeek" class="audio-seek" min="0" max="100" value="0" aria-label="Перемотка аудіо" oninput="seekModalAudio(this.value)">
+                    <span class="audio-time" id="audioTime">0:00 / 0:00</span>
+                    <button type="button" class="audio-speed-btn" id="audioSpeedBtn" onclick="cycleAudioSpeed()" title="Швидкість відтворення">1×</button>
+                    <audio id="dossierAudio" preload="none"></audio>
+                </div>
                 <div class="dossier-block">
                     <span class="dossier-label">1. Загальна характеристика</span>
                     <p class="dossier-summary" id="modalOverview"></p>
@@ -1746,6 +2073,24 @@ def build_psychotypes_page():
             activeRadicalIdx = idx;
             const r = RADICALS[idx];
 
+            const modalBox = document.getElementById('modalBox');
+            const bgArt = document.getElementById('modalBgArt');
+            const peekBtn = document.getElementById('modalPeekBtn');
+            modalBox.classList.remove('peek-art');
+            if (peekBtn) peekBtn.textContent = '👁 Портрет';
+
+            if (r.image) {{
+                bgArt.src = r.image;
+                bgArt.alt = r.title;
+                modalBox.classList.add('has-bg-art');
+            }} else {{
+                bgArt.removeAttribute('src');
+                bgArt.alt = '';
+                modalBox.classList.remove('has-bg-art');
+            }}
+
+            setupModalAudio(r);
+
             const band = document.getElementById('modalHeaderBand');
             band.style.background = `var(--${{r.accent}})`;
             band.style.color = `var(--${{r.accent}}-fg)`;
@@ -1782,6 +2127,13 @@ def build_psychotypes_page():
             document.body.style.overflow = 'hidden';
         }}
 
+        function toggleModalPeek() {{
+            const modalBox = document.getElementById('modalBox');
+            const peekBtn = document.getElementById('modalPeekBtn');
+            const isPeeking = modalBox.classList.toggle('peek-art');
+            if (peekBtn) peekBtn.textContent = isPeeking ? '✕ Текст' : '👁 Портрет';
+        }}
+
         function stepModal(delta) {{
             if (activeRadicalIdx < 0) return;
             const next = (activeRadicalIdx + delta + RADICALS.length) % RADICALS.length;
@@ -1789,10 +2141,102 @@ def build_psychotypes_page():
         }}
 
         function closeModal() {{
+            stopModalAudio();
             document.getElementById('radicalModal').classList.remove('active');
+            document.getElementById('modalBox').classList.remove('peek-art');
             document.body.style.overflow = '';
             activeRadicalIdx = -1;
         }}
+
+        /* ================= MANUAL-START AUDIO GUIDE PLAYER ================= */
+        const AUDIO_SPEEDS = [1, 1.25, 1.5];
+        let audioSpeedIdx = 0;
+        let currentAudioSrc = null;
+
+        function fmtAudioTime(sec) {{
+            if (!Number.isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${{m}}:${{String(s).padStart(2, '0')}}`;
+        }}
+
+        function stopModalAudio() {{
+            const audio = document.getElementById('dossierAudio');
+            if (!audio) return;
+            audio.pause();
+            audio.currentTime = 0;
+            const btn = document.getElementById('audioPlayBtn');
+            if (btn) btn.textContent = '▶ Прослухати';
+            const seek = document.getElementById('audioSeek');
+            if (seek) seek.value = 0;
+        }}
+
+        function setupModalAudio(r) {{
+            stopModalAudio();
+            const wrap = document.getElementById('modalAudioPlayer');
+            const audio = document.getElementById('dossierAudio');
+            const timeEl = document.getElementById('audioTime');
+            if (r && r.audio) {{
+                currentAudioSrc = r.audio;
+                audio.removeAttribute('src');
+                audio.load();
+                const dur = r.audioDuration ? fmtAudioTime(r.audioDuration) : '0:30';
+                timeEl.textContent = `0:00 / ${{dur}}`;
+                wrap.classList.add('visible');
+            }} else {{
+                currentAudioSrc = null;
+                wrap.classList.remove('visible');
+            }}
+        }}
+
+        function toggleModalAudio() {{
+            const audio = document.getElementById('dossierAudio');
+            const btn = document.getElementById('audioPlayBtn');
+            if (!audio || !currentAudioSrc) return;
+
+            if (audio.paused) {{
+                if (!audio.getAttribute('src')) {{
+                    audio.src = currentAudioSrc;
+                    audio.playbackRate = AUDIO_SPEEDS[audioSpeedIdx];
+                }}
+                audio.play().then(() => {{
+                    btn.textContent = '⏸ Пауза';
+                }}).catch(() => {{}});
+            }} else {{
+                audio.pause();
+                btn.textContent = '▶ Прослухати';
+            }}
+        }}
+
+        function seekModalAudio(pct) {{
+            const audio = document.getElementById('dossierAudio');
+            if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+            audio.currentTime = (Number(pct) / 100) * audio.duration;
+        }}
+
+        function cycleAudioSpeed() {{
+            audioSpeedIdx = (audioSpeedIdx + 1) % AUDIO_SPEEDS.length;
+            const rate = AUDIO_SPEEDS[audioSpeedIdx];
+            const audio = document.getElementById('dossierAudio');
+            if (audio) audio.playbackRate = rate;
+            document.getElementById('audioSpeedBtn').textContent = `${{rate}}×`;
+        }}
+
+        (function bindAudioEvents() {{
+            const audio = document.getElementById('dossierAudio');
+            if (!audio) return;
+            audio.addEventListener('timeupdate', () => {{
+                const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+                const seek = document.getElementById('audioSeek');
+                if (dur > 0) seek.value = Math.round((audio.currentTime / dur) * 100);
+                document.getElementById('audioTime').textContent = `${{fmtAudioTime(audio.currentTime)}} / ${{fmtAudioTime(dur)}}`;
+            }});
+            audio.addEventListener('ended', () => {{
+                document.getElementById('audioPlayBtn').textContent = '▶ Слухати ще';
+                document.getElementById('audioSeek').value = 0;
+                audio.currentTime = 0;
+            }});
+        }})();
 
         document.addEventListener('keydown', (e) => {{
             if (activeRadicalIdx < 0) return;
